@@ -9,7 +9,7 @@
 
 python3 edit/reels_render.py input/reels.mp4 output/reels_edit.mp4
 """
-import argparse, os, re, subprocess, sys
+import argparse, json, os, re, subprocess, sys
 
 def sh(cmd):
     r = subprocess.run(cmd, text=True, capture_output=True)
@@ -29,6 +29,8 @@ def main():
     ap.add_argument("--pad", type=float, default=0.12)
     ap.add_argument("--xf", type=float, default=0.15, help="длина растворения, c")
     ap.add_argument("--crf", type=int, default=17)
+    ap.add_argument("--cuts", help="JSON-файл со списком [[от,до],...] - доп. интервалы, которые нужно вырезать")
+    ap.add_argument("--min-seg", type=float, default=0.3, help="короче этого сегменты выбрасываются")
     a = ap.parse_args()
     T = duration(a.src)
 
@@ -53,6 +55,20 @@ def main():
         cur = max(0, e - a.pad)
     if T - cur > 0.4: segs.append([cur, T])
     segs[-1][1] = min(T, segs[-1][1] + 0.1)
+    if a.cuts:  # вычитаем дополнительные интервалы (например, «э-э»)
+        cuts = sorted(json.load(open(a.cuts)))
+        out = []
+        for s0, e0 in segs:
+            parts = [[s0, e0]]
+            for c0, c1 in cuts:
+                nxt = []
+                for p0, p1 in parts:
+                    if c1 <= p0 or c0 >= p1: nxt.append([p0, p1]); continue
+                    if c0 > p0: nxt.append([p0, c0])
+                    if c1 < p1: nxt.append([c1, p1])
+                parts = nxt
+            out += [p for p in parts if p[1] - p[0] >= a.min_seg]
+        segs = out
 
     # тип границы: растворение, если смена сцены попала в вырезанную паузу
     dis = []
