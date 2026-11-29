@@ -142,7 +142,6 @@ def main():
     # второй проход громкости: точно -14 LUFS
     out = sh(["ffmpeg", "-hide_banner", "-i", a.dst, "-vn", "-af",
               "loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json", "-f", "null", "-"])
-    import json
     m = json.loads(out[out.rindex("{"):out.rindex("}") + 1])
     tmp = a.dst + ".tmp.mp4"
     sh(["ffmpeg", "-y", "-v", "error", "-i", a.dst, "-c:v", "copy", "-af",
