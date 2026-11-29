@@ -92,28 +92,50 @@ def main():
 
     W, H = 1080, 1920
     f = []
-    for k, (s, e) in enumerate(segs):
-        f.append(f"[0:v]trim={s:.3f}:{e:.3f},setpts=PTS-STARTPTS,scale={W}:{H}:flags=lanczos,fps=24,setsar=1[v{k}]")
-        d = min(0.025, (e - s) / 4)
-        f.append(f"[0:a]atrim={s:.3f}:{e:.3f},asetpts=PTS-STARTPTS,aresample=48000,"
-                 f"afade=t=in:d={d},afade=t=out:st={e-s-d:.3f}:d={d}[a{k}]")
-    # группы между растворениями
-    runs, run = [], [0]
-    for k in range(1, len(segs)):
-        if dis[k - 1]: runs.append(run); run = [k]
-        else: run.append(k)
-    runs.append(run)
-    for r, ks in enumerate(runs):
-        f.append("".join(f"[v{k}]" for k in ks) + f"concat=n={len(ks)}:v=1:a=0[rv{r}]")
-        f.append("".join(f"[a{k}]" for k in ks) + f"concat=n={len(ks)}:v=0:a=1[ra{r}]")
-    vlab, alab = "rv0", "ra0"
-    runlen = [sum(segs[k][1] - segs[k][0] for k in ks) for ks in runs]
-    acc = runlen[0]
-    for r in range(1, len(runs)):
-        f.append(f"[{vlab}][rv{r}]xfade=transition=fade:duration={a.xf}:offset={acc-a.xf:.3f}[xv{r}]")
-        f.append(f"[{alab}][ra{r}]acrossfade=d={a.xf}[xa{r}]")
-        vlab, alab = f"xv{r}", f"xa{r}"
-        acc += runlen[r] - a.xf
+    inp = a.src
+    tmpdir = None
+    if sum(dis) == 0:
+        # экономия памяти: режем сегменты по отдельности, потом склеиваем и накладываем эффекты за один проход
+        import tempfile
+        tmpdir = tempfile.mkdtemp(prefix="reels_")
+        parts = []
+        for k, (s0, e0) in enumerate(segs):
+            d = min(0.025, (e0 - s0) / 4)
+            pth = os.path.join(tmpdir, f"p{k:04d}.mkv")
+            sh(["ffmpeg", "-y", "-v", "error", "-ss", f"{s0:.3f}", "-i", a.src, "-t", f"{e0 - s0:.3f}",
+                "-vf", f"scale={W}:{H}:flags=lanczos,fps=24,setsar=1",
+                "-af", f"aresample=48000,afade=t=in:d={d},afade=t=out:st={e0 - s0 - d:.3f}:d={d}",
+                "-c:v", "libx264", "-preset", "veryfast", "-crf", "14", "-pix_fmt", "yuv420p",
+                "-c:a", "pcm_s16le", pth])
+            parts.append(pth)
+        lst = os.path.join(tmpdir, "list.txt")
+        open(lst, "w").write("".join(f"file '{q}'\n" for q in parts))
+        inp = os.path.join(tmpdir, "joined.mkv")
+        sh(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", inp])
+        vlab, alab = "0:v", "0:a"
+    else:
+        for k, (s, e) in enumerate(segs):
+            f.append(f"[0:v]trim={s:.3f}:{e:.3f},setpts=PTS-STARTPTS,scale={W}:{H}:flags=lanczos,fps=24,setsar=1[v{k}]")
+            d = min(0.025, (e - s) / 4)
+            f.append(f"[0:a]atrim={s:.3f}:{e:.3f},asetpts=PTS-STARTPTS,aresample=48000,"
+                     f"afade=t=in:d={d},afade=t=out:st={e-s-d:.3f}:d={d}[a{k}]")
+        # группы между растворениями
+        runs, run = [], [0]
+        for k in range(1, len(segs)):
+            if dis[k - 1]: runs.append(run); run = [k]
+            else: run.append(k)
+        runs.append(run)
+        for r, ks in enumerate(runs):
+            f.append("".join(f"[v{k}]" for k in ks) + f"concat=n={len(ks)}:v=1:a=0[rv{r}]")
+            f.append("".join(f"[a{k}]" for k in ks) + f"concat=n={len(ks)}:v=0:a=1[ra{r}]")
+        vlab, alab = "rv0", "ra0"
+        runlen = [sum(segs[k][1] - segs[k][0] for k in ks) for ks in runs]
+        acc = runlen[0]
+        for r in range(1, len(runs)):
+            f.append(f"[{vlab}][rv{r}]xfade=transition=fade:duration={a.xf}:offset={acc-a.xf:.3f}[xv{r}]")
+            f.append(f"[{alab}][ra{r}]acrossfade=d={a.xf}[xa{r}]")
+            vlab, alab = f"xv{r}", f"xa{r}"
+            acc += runlen[r] - a.xf
     # цвет: мягкий контраст/насыщенность + резкость; вспышки; fade in/out
     flash = "+".join(f"0.28*max(0,1-abs(t-{t:.3f})/0.09)" for t in flashes) or "0"
     f.append(f"[{vlab}]eq=contrast=1.05:saturation=1.10:gamma=1.03,"
@@ -134,11 +156,13 @@ def main():
     os.makedirs(os.path.dirname(os.path.abspath(a.dst)), exist_ok=True)
     fs = a.dst + ".filter.txt"
     open(fs, "w").write(";\n".join(f))
-    sh(["ffmpeg", "-y", "-v", "error", "-i", a.src, "-filter_complex_script", fs,
+    sh(["ffmpeg", "-y", "-v", "error", "-i", inp, "-filter_complex_script", fs,
         "-map", "[vout]", "-map", "[aout]", "-c:v", "libx264", "-preset", "medium",
         "-crf", str(a.crf), "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
         "-movflags", "+faststart", a.dst])
     os.remove(fs)
+    if tmpdir:
+        import shutil; shutil.rmtree(tmpdir, ignore_errors=True)
     # второй проход громкости: точно -14 LUFS
     out = sh(["ffmpeg", "-hide_banner", "-i", a.dst, "-vn", "-af",
               "loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json", "-f", "null", "-"])
