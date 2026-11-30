@@ -17,6 +17,7 @@ import re
 import sys
 import time
 import urllib.parse
+import urllib.request
 
 from playwright.sync_api import sync_playwright
 
@@ -120,6 +121,74 @@ def search_one(page, query, timeout_s):
     return res
 
 
+# ---- Serper.dev (Google Покупки): второй источник цен --------------------------------
+# Включается, если задан SERPER_API_KEY. Берём только цены в тенге. Другие валюты берём, если задан курс:
+#   SERPER_FX="USD=480,EUR=520,RUB=5.3,CNY=66"  (сколько тенге стоит единица валюты; пошлина и доставка НЕ учтены)
+SERPER_URL = os.environ.get("SERPER_URL", "https://google.serper.dev/shopping")
+CUR = {"₸": "KZT", "тг": "KZT", "kzt": "KZT", "т": "KZT", "$": "USD", "usd": "USD", "€": "EUR", "eur": "EUR", "₽": "RUB", "руб": "RUB", "rub": "RUB", "¥": "CNY", "cny": "CNY", "rmb": "CNY"}
+
+
+def fx_rates():
+    out = {}
+    for part in (os.environ.get("SERPER_FX") or "").split(","):
+        if "=" in part:
+            k, v = part.split("=", 1)
+            n = to_number(v)
+            if n:
+                out[k.strip().upper()] = n
+    return out
+
+
+def parse_price(text):
+    """«12 500 ₸», «₸12,500», «$9.99» -> (число, валюта) или (None, None)."""
+    t = str(text or "").strip().lower()
+    m = re.search(r"(\d[\d\s\u00a0.,]*)", t)
+    if not m:
+        return None, None
+    num = m.group(1).strip().replace("\u00a0", "").replace(" ", "")
+    if re.fullmatch(r"\d{1,3}([.,]\d{3})+", num):  # 12.500 или 12,500 — разделитель тысяч
+        num = re.sub(r"[.,]", "", num)
+    elif re.search(r"[.,]\d{1,2}$", num):  # десятичная часть
+        head, tail = re.split(r"[.,](?=\d{1,2}$)", num)
+        num = re.sub(r"[.,]", "", head) + "." + tail
+    else:
+        num = re.sub(r"[.,]", "", num)
+    cur = None
+    for sym, code in CUR.items():
+        if sym in t.replace(m.group(1), ""):
+            cur = code
+            break
+    try:
+        return float(num), cur
+    except ValueError:
+        return None, None
+
+
+def serper_offers(query, key, timeout_s, rates):
+    body = json.dumps({"q": query, "gl": "kz", "hl": "ru", "num": 40}).encode()
+    req = urllib.request.Request(SERPER_URL, data=body, headers={"X-API-KEY": key, "Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=timeout_s) as r:
+        data = json.loads(r.read().decode("utf-8", "replace"))
+    offers, skipped = [], 0
+    for it in data.get("shopping", []) or []:
+        price, cur = parse_price(it.get("price"))
+        if price is None:
+            continue
+        if cur in (None, "KZT"):
+            kzt = price
+        elif cur in rates:
+            kzt = round(price * rates[cur])
+        else:
+            skipped += 1
+            continue
+        offers.append({
+            "name": it.get("title"), "brand": None, "price": kzt, "price_from": False,
+            "currency": "KZT", "orig_price": it.get("price") if cur not in (None, "KZT") else None,
+            "url": it.get("link"), "in_stock": True, "source": str(it.get("source") or "Google Покупки"),
+        })
+    return offers, skipped
+
+
 def main():
     ap = argparse.ArgumentParser(description="Цены на товары (Satu.kz)")
     ap.add_argument("--query", action="append", required=True, help="что искать (можно несколько раз)")
@@ -148,6 +217,25 @@ def main():
                 browser.close()
     except Exception as exc:
         out["error"] = str(exc)[:300]
+    # Второй источник: Google Покупки через Serper.dev (если задан SERPER_API_KEY).
+    key = os.environ.get("SERPER_API_KEY")
+    if key:
+        rates = fx_rates()
+        while len(out["results"]) < len(args.query):  # Satu мог не открыться: заводим пустые записи
+            out["results"].append({"query": args.query[len(out["results"])], "used_query": args.query[len(out["results"])], "ok": False, "error": None, "offers": []})
+        for r in out["results"]:
+            try:
+                extra, skipped = serper_offers(r["query"], key, args.timeout, rates)
+            except Exception as exc:
+                r["serper_error"] = str(exc)[:120]
+                continue
+            for o in extra:
+                o["relevance"] = round(relevance(r["query"], o["name"]), 2)
+            r["offers"] = sorted(r["offers"] + extra, key=lambda o: o["price"])[: args.max_offers]
+            r["serper_skipped_foreign"] = skipped
+            if extra:
+                r["ok"], r["error"] = True, None
+        out["error"] = None
     out["ok"] = any(r["ok"] for r in out["results"])
     if not out["ok"] and not out["error"]:
         out["error"] = next((r["error"] for r in out["results"] if r["error"]), "Нет данных")

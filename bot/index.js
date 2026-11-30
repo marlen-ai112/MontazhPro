@@ -448,13 +448,13 @@ function priceBlock(lot, res) {
   if (!res) return ''
   if (!res.ok) return `💰 Цены: не удалось получить (${res.error || 'нет данных'})`
   const st = cleanOffers(res)
-  if (!st) return `💰 Цены Satu.kz по запросу «${res.used_query}»: подходящих товаров не найдено. Нужен ручной поиск или уточнение модели.`
+  if (!st) return `💰 Цены (Satu.kz + Google Покупки) по запросу «${res.used_query}»: подходящих товаров не найдено. Нужен ручной поиск или уточнение модели.`
   const { clean, approx, dropped, min, med, max } = st
   const lines = [
-    `💰 Цены Satu.kz по запросу «${res.used_query}»: ${approx ? 'ПОХОЖИХ товаров' : 'точных совпадений'}: ${clean.length}${dropped ? ` (отброшено подозрительных цен: ${dropped})` : ''}`,
+    `💰 Цены (Satu.kz + Google Покупки) по запросу «${res.used_query}»: ${approx ? 'ПОХОЖИХ товаров' : 'точных совпадений'}: ${clean.length}${dropped ? ` (отброшено подозрительных цен: ${dropped})` : ''}`,
     `Мин ${fmtSum(min)} · медиана ${fmtSum(med)} · макс ${fmtSum(max)} за единицу`,
     'Дешевле всего:',
-    ...clean.slice(0, 3).map((o, i) => `${i + 1}) ${o.name} — ${fmtSum(o.price)}${o.price_from ? ' (от)' : ''}${o.in_stock ? '' : ' (под заказ)'}\n   ${o.url}`),
+    ...clean.slice(0, 3).map((o, i) => `${i + 1}) ${o.name} — ${fmtSum(o.price)}${o.price_from ? ' (от)' : ''}${o.orig_price ? ` (${o.orig_price} по курсу)` : ''} [${o.source || 'магазин'}]${o.in_stock ? '' : ' (под заказ)'}\n   ${o.url}`),
   ]
   if (approx) lines.push('⚠ Точного совпадения с названием из закупки нет: показаны похожие товары (объём, мощность и модель могут отличаться от спецификации). Маржа ориентировочная, сверьте параметры с PDF.')
   else if (clean.length < 3) lines.push('⚠ Мало предложений, оценка приблизительная.')
