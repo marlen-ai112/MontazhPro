@@ -186,14 +186,14 @@ const DETAILS_MAX = Number(process.env.TENDERS_DETAILS_MAX ?? 10) // сколь�
 const LOTS_FULL = Number(process.env.TENDERS_LOTS_FULL ?? 3) // у скольких лотов закупки показывать спецификацию текстом
 const PDF_MAX = Number(process.env.TENDERS_PDF_MAX ?? 5) // сколько PDF слать на закупку
 
-function fetchDetailsRaw(ids) {
+function runDetails(script, ids, perTenderMs) {
   return new Promise(resolve => {
-    const args = [path.join(ROOT, 'tenders', 'zakup_details.py'), '--ids', ids.join(','), '--out-dir', SPECS_DIR]
+    const args = [path.join(ROOT, 'tenders', script), '--ids', ids.join(','), '--out-dir', SPECS_DIR]
     if (process.env.TENDERS_HEADED === '1') args.push('--headed')
     const p = spawn(PYTHON, args, { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'] })
     let out = ''
     let err = ''
-    const timer = setTimeout(() => p.kill(), 60000 * Math.max(2, ids.length))
+    const timer = setTimeout(() => p.kill(), perTenderMs * Math.max(2, ids.length))
     p.stdout.on('data', d => (out += d))
     p.stderr.on('data', d => (err += d))
     p.on('error', e => {
@@ -211,6 +211,26 @@ function fetchDetailsRaw(ids) {
   })
 }
 
+// Номера госзакупок (goszakup.gov.kz) бот запоминает при списке как «gz:номер»; 8-значные номера считаем госзакупками.
+const isGz = id => String(id).startsWith('gz:') || /^\d{8}$/.test(String(id)) || !!loadSeen()?.has(`gz:${id}`)
+const bareId = id => String(id).replace(/^gz:/, '')
+
+// Подробности: Самрук-Қазына через браузер, госзакупки обычными запросами. Результаты объединяются.
+async function fetchDetailsRaw(ids) {
+  const gz = ids.filter(isGz).map(bareId)
+  const sk = ids.filter(i => !isGz(i)).map(bareId)
+  const parts = await Promise.all([
+    sk.length ? runDetails('zakup_details.py', sk, 60000) : null,
+    gz.length ? runDetails('goszakup_details.py', gz, 240000) : null,
+  ])
+  const done = parts.filter(Boolean)
+  return {
+    ok: done.some(x => x.ok),
+    error: done.map(x => x.error).filter(Boolean).join('; ') || null,
+    tenders: done.flatMap(x => x.tenders || []),
+  }
+}
+
 // Оставляет в тексте спецификации раздел «Описание и требуемые … характеристики».
 function specSection(text) {
   if (!text) return ''
@@ -225,6 +245,7 @@ function describeTender(t) {
     `Заказчик: ${t.customer || '—'}`,
     `Сумма: ${t.sum != null ? fmtSum(t.sum) : '—'} · приём до ${fmtDate(t.accept_until)}`,
   ]
+  if (t.url) lines.push(`Страница закупки: ${t.url}`)
   const contacts = [t.customer_phone, t.customer_email].filter(Boolean).join(', ')
   if (contacts) lines.push(`Контакты: ${contacts}`)
   const lots = t.lots || []
@@ -246,6 +267,14 @@ function describeTender(t) {
     else if (spec) lines.push('', 'Техническая спецификация:', spec.slice(0, 1800) + (spec.length > 1800 ? '\n… (полный текст в PDF)' : ''))
     else if (!l.spec_pdf) lines.push('Техническая спецификация: не удалось получить' + (l.spec_error ? ` (${l.spec_error})` : ''))
   }
+  const docs = (t.documents || []).filter(d => d.name)
+  if (t.url && docs.length) {
+    lines.push('', 'Документация закупки:')
+    for (const d of docs) lines.push(`• ${d.name}${d.error ? ` (не скачан: ${d.error})` : ''}`)
+    const dig = docs.find(d => d.digest_lines?.length && !(t.lots || []).some(l => l.digest_lines?.length))
+    if (dig) lines.push('', `Разбор документа «${dig.name}» (по правилам, без ИИ):`, ...dig.digest_lines)
+  }
+  for (const w of t.warnings || []) lines.push(`⚠ ${w}`)
   return lines.join('\n')
 }
 
@@ -360,14 +389,13 @@ async function sendOneTender(targets, t, useAi = false, { analysis: an = null, p
     if (analysis?.text) await sendText(id, analysis.text, 'specs').catch(() => {})
     else if (useAi && (!ANTHROPIC_KEY || AI_MODE === 'off')) await sendText(id, 'Разбор агента «Спецификации» выключен: не задан ключ ANTHROPIC_API_KEY (или TENDERS_AI=off).', 'specs').catch(() => {})
     for (const pb of prices) await sendText(id, pb, 'prices').catch(() => {})
-    for (const l of (t.lots || []).slice(0, PDF_MAX)) {
-      if (l.spec_pdf) await sendDocument(id, l.spec_pdf, `Техническая спецификация, лот ${l.number}`).catch(e => console.error('[tenders]', e.message))
-    }
+    const files = [...new Set([...(t.lots || []).map(l => l.spec_pdf), ...(t.documents || []).map(d => d.path)].filter(Boolean))].slice(0, PDF_MAX)
+    for (const f of files) await sendDocument(id, f, `Документ закупки №${t.number}`).catch(e => console.error('[tenders]', e.message))
   }
 }
 
 // Разбирает закупки подробно и шлёт каждому получателю: описание, спецификацию и PDF.
-async function sendDetails(targets, ids, { ai: useAi = false } = {}) {
+async function sendDetails(targets, ids, { ai: useAi = false, lot: lotSel = null } = {}) {
   if (!ids.length) return
   const list = ids.slice(0, DETAILS_MAX)
   const res = await fetchDetails(list)
@@ -379,6 +407,23 @@ async function sendDetails(targets, ids, { ai: useAi = false } = {}) {
   for (const t of res.tenders) {
     if (!t.ok) {
       for (const id of targets) await sendText(id, `№${t.id}: подробности недоступны (${t.error})`, 'specs').catch(() => {})
+      continue
+    }
+    if (lotSel) {
+      // Один лот: по номеру лота из карточки, по записи «закупка-лот» или по порядковому номеру в списке лотов.
+      const lots = t.lots || []
+      const want = String(lotSel)
+      const found =
+        lots.find(l => String(l.number) === want || String(l.number) === `${bareId(t.id)}-${want}`) ||
+        lots[Number(want) - 1]
+      if (!found) {
+        const list = lots.slice(0, 30).map((l, i) => `${i + 1}) лот ${l.number}: ${l.exact_product?.[0]?.trim() || l.name}`).join('\n')
+        for (const id of targets) await sendText(id, `В закупке №${t.number || t.id} нет лота «${want}». Лоты закупки:\n${list || 'не удалось прочитать лоты'}\nПример: /price ${bareId(t.id)} 2`, 'prices').catch(() => {})
+        continue
+      }
+      const idx = lots.indexOf(found) + 1
+      for (const id of targets) await sendText(id, `Выбран лот ${idx} из ${lots.length} (${found.number}): ${found.exact_product?.[0]?.trim() || found.name}`, 'prices').catch(() => {})
+      await sendOneTender(targets, { ...t, lots: [found], lots_total: 1 }, useAi)
       continue
     }
     await sendOneTender(targets, t, useAi)
@@ -1018,7 +1063,8 @@ const HELP = `Команды:
 /tenders — найти закупки (товар, запрос ценовых предложений)
 /tender 1275177 — точный товар, спецификация, цены и маржа по закупке
 /margin 6 — тестовый отбор по марже на первых N текущих закупках (по умолчанию 6)
-/price 1275177 — то же, что /tender: номер закупки вместо названия
+/price 1275177 2 — только лот 2 закупки: точный товар, спецификация, цены, маржа, ссылки на зарубежные сайты
+/price 1275177 — все лоты закупки (то же, что /tender). Работает и для госзакупок (8-значные номера)
 /price насос ручной гидравлический 2л | 130000 — цены на товар; после «|» цена заказчика за единицу для расчёта маржи
 /explore https://сайт — изучить страницу нового источника закупок (служебная)
 PDF: пришлите PDF боту (документом) или загрузите кнопкой 📎: бот определит, какой товар нужен, достанет требования и найдёт цены. В подписи можно «| цена заказчика».
@@ -1037,10 +1083,15 @@ async function handleMessage(chatId, text) {
   const ex = text.match(/^\/explore\s+(https?:\/\/\S+)(?:\s+(.+))?$/)
   if (ex) return explore(chatId, ex[1], ex[2])
   const pm = text.match(/^\/price\s+([\s\S]+)$/)
-  // /price 1275177: если вместо названия товара вставили номер закупки, разбираем закупку целиком
-  if (pm && /^№?\s*\d{6,9}$/.test(pm[1].trim())) {
-    const num = pm[1].match(/\d{6,9}/)[0]
-    await sendText(chatId, `«${num}» похоже на номер закупки. Цены ищутся по названию товара, поэтому разбираю закупку целиком (точный товар, спецификация, цены, маржа).`, 'prices')
+  // /price 1275177 2 (или 1275177-2, «1275177 лот 2»): закупка и номер лота. Один номер: закупка целиком.
+  const pl = pm && pm[1].trim().match(/^№?\s*(\d{5,9})(?:\s*[-–/]\s*|\s+(?:лот\s*)?)(\d{1,3})$/i)
+  if (pl) {
+    await sendText(chatId, `Закупка ${pl[1]}, лот ${pl[2]}: читаю спецификацию, определяю точный товар и ищу цены. Это займёт несколько минут…`, 'prices')
+    return sendDetails([chatId], [pl[1]], { ai: true, lot: pl[2] })
+  }
+  if (pm && /^№?\s*\d{5,9}$/.test(pm[1].trim())) {
+    const num = pm[1].match(/\d{5,9}/)[0]
+    await sendText(chatId, `«${num}» похоже на номер закупки. Разбираю закупку целиком; чтобы только один лот, напишите /price ${num} 2.`, 'prices')
     return handleMessage(chatId, '/tender ' + num)
   }
   if (pm) {
