@@ -273,8 +273,10 @@ const LOT_TOOL = {
             analogs: { type: 'string', description: 'Допускаются ли аналоги и на каких условиях; если не указано, так и написать' },
             checks: { type: 'array', items: { type: 'string' }, description: 'Что проверить при поставке: сертификаты, гарантия, срок, упаковка, комплектность (до 5 пунктов)' },
             search_query: { type: 'string', description: 'Короткий запрос (3–8 слов) для поиска этого товара в интернет-магазине, с главным параметром' },
+            search_query_en: { type: 'string', description: 'Тот же запрос по-английски, как его ищут на международных площадках (Alibaba, AliExpress)' },
+            search_query_zh: { type: 'string', description: 'Тот же запрос по-китайски (упрощённые иероглифы), для Taobao и китайских поставщиков' },
           },
-          required: ['lot', 'product', 'key_params', 'analogs', 'checks', 'search_query'],
+          required: ['lot', 'product', 'key_params', 'analogs', 'checks', 'search_query', 'search_query_en', 'search_query_zh'],
         },
       },
     },
@@ -315,8 +317,10 @@ async function analyzeLots(t) {
     const out = data.content.find(b => b.type === 'tool_use')?.input?.lots
     if (!Array.isArray(out) || !out.length) throw new Error('пустой ответ модели')
     const queries = {}
+    const intl = {}
     const blocks = out.map(r => {
       if (r.search_query) queries[String(r.lot)] = String(r.search_query).trim()
+      intl[String(r.lot)] = { en: String(r.search_query_en || '').trim(), zh: String(r.search_query_zh || '').trim() }
       const list = (a, label) => (a?.length ? `${label}: ${a.join('; ')}` : '')
       return [
         `Лот ${r.lot}: ${r.product}`,
@@ -326,7 +330,7 @@ async function analyzeLots(t) {
         r.search_query ? `Запрос для поиска цен: ${r.search_query}` : '',
       ].filter(Boolean).join('\n')
     })
-    return { text: `🔎 Разбор агента «Спецификации»:\n\n${blocks.join('\n\n')}`, queries }
+    return { text: `🔎 Разбор агента «Спецификации»:\n\n${blocks.join('\n\n')}`, queries, intl }
   } catch (e) {
     console.error('[tenders] разбор лота не удался:', e.message)
     return { text: `Агент «Спецификации» не смог разобрать лоты: ${e.message}`, queries: {} }
@@ -349,7 +353,7 @@ async function sendDocument(chatId, filePath, caption) {
 // Присылает одну разобранную закупку: описание, разбор ИИ, цены и PDF спецификаций.
 async function sendOneTender(targets, t, useAi = false, { analysis: an = null, prices: pr = null, extra = '' } = {}) {
   const analysis = an || (useAi && ANTHROPIC_KEY && AI_MODE !== 'off' ? await track('specs', 'ИИ разбирает лот', analyzeLots(t)) : null)
-  const prices = pr || (await lotPriceBlocks(t, analysis?.queries))
+  const prices = pr || (await lotPriceBlocks(t, analysis?.queries, analysis?.intl))
   for (const id of targets) {
     if (extra) await sendText(id, extra, 'prices').catch(() => {})
     await sendText(id, describeTender(t), 'specs').catch(e => console.error('[tenders]', e.message))
@@ -474,15 +478,32 @@ function priceBlock(lot, res) {
   return lines.join('\n')
 }
 
+// Ссылки на международные площадки (в т.ч. китайские). Цены оттуда автоматически не читаются:
+// у площадок нет открытого доступа, а защиту мы не обходим. Ссылки открывают готовый поиск.
+function intlLinks(ru, intl) {
+  const en = intl?.en || ''
+  const zh = intl?.zh || ''
+  const q = encodeURIComponent(en || ru)
+  const lines = [
+    `🌍 Искать за рубежом${en ? ` («${en}»${zh ? `, «${zh}»` : ''})` : ' (запрос на русском: для точного поиска нужен ключ ИИ, он переведёт название)'}:`,
+    `• Alibaba: https://www.alibaba.com/trade/search?SearchText=${q}`,
+    `• AliExpress: https://aliexpress.com/wholesale?SearchText=${q}`,
+    `• Google Покупки: https://www.google.com/search?tbm=shop&q=${q}`,
+  ]
+  if (zh) lines.push(`• Taobao: https://s.taobao.com/search?q=${encodeURIComponent(zh)}`)
+  lines.push('Сравните цену с учётом доставки, пошлины, НДС и сертификатов: этого в расчёт маржи выше не входит.')
+  return lines.join('\n')
+}
+
 // Для лотов закупки ищет цены и возвращает тексты (по одному на лот).
-async function lotPriceBlocks(t, aiQueries = {}) {
+async function lotPriceBlocks(t, aiQueries = {}, intl = {}) {
   if (process.env.TENDERS_PRICES === '0') return []
   const lots = (t.lots || []).slice(0, PRICE_LOTS)
   if (!lots.length) return []
   const queryFor = l => aiQueries[String(l.number)] || priceQuery(l)
   const res = await fetchPrices(lots.map(queryFor))
   if (!res.ok && !(res.results || []).length) return [`💰 Цены: не удалось получить (${res.error})`]
-  return lots.map((l, i) => `Лот ${l.number}: ${l.exact_product?.[0]?.trim() || l.name}\n${priceBlock(l, res.results?.[i])}`)
+  return lots.map((l, i) => `Лот ${l.number}: ${l.exact_product?.[0]?.trim() || l.name}\n${priceBlock(l, res.results?.[i])}\n\n${intlLinks(queryFor(l), intl[String(l.number)])}`)
 }
 
 // ---- Отбор по марже и сроку -----------------------------------------------------
@@ -997,6 +1018,7 @@ const HELP = `Команды:
 /tenders — найти закупки (товар, запрос ценовых предложений)
 /tender 1275177 — точный товар, спецификация, цены и маржа по закупке
 /margin 6 — тестовый отбор по марже на первых N текущих закупках (по умолчанию 6)
+/price 1275177 — то же, что /tender: номер закупки вместо названия
 /price насос ручной гидравлический 2л | 130000 — цены на товар; после «|» цена заказчика за единицу для расчёта маржи
 /explore https://сайт — изучить страницу нового источника закупок (служебная)
 PDF: пришлите PDF боту (документом) или загрузите кнопкой 📎: бот определит, какой товар нужен, достанет требования и найдёт цены. В подписи можно «| цена заказчика».
