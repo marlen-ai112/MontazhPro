@@ -542,6 +542,7 @@ async function screenTenders(items) {
       const row = { t, ev, res }
       if (ev.found === 0 || ev.pctMed == null) out.check.push({ ...row, why: 'цены в магазине не найдены' })
       else if (ev.coverage < 0.5) out.check.push({ ...row, why: `цены найдены только для ${Math.round(ev.coverage * 100)}% суммы закупки` })
+      else if (ev.pctMed < -50) out.check.push({ ...row, why: 'цены в магазине несопоставимы с закупкой (другая единица или другой товар), расчёт ненадёжен' })
       else if (ev.pctMed >= MIN_MARGIN && ev.exactAll) out.pass.push(row)
       else if (ev.pctMed >= MIN_MARGIN) out.check.push({ ...row, why: 'маржа высокая, но товары в магазине только похожие, не точные' })
       else out.fail.push(row)
