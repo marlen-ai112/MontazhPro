@@ -479,6 +479,70 @@ const median = a => {
 // Запрос для поиска цен: точное название товара из лота.
 const priceQuery = l => (l.exact_product?.length ? l.exact_product[0] : [l.name, l.brief].filter(Boolean).join(' ')).trim()
 
+// ---- Сверка найденных товаров с ТЗ лота (нужен ANTHROPIC_API_KEY) -------------------------
+const FIT_TOOL = {
+  name: 'offer_fit',
+  description: 'Соответствие найденных товаров требованиям лота.',
+  input_schema: {
+    type: 'object',
+    properties: {
+      offers: {
+        type: 'array',
+        items: {
+          type: 'object',
+          properties: {
+            i: { type: 'integer', description: 'Номер товара из списка' },
+            fit: { type: 'string', enum: ['yes', 'maybe', 'no'], description: 'yes: по названию соответствует требованиям; maybe: часть параметров не видна, нужно проверить; no: не тот товар или не подходит по главному параметру' },
+            why: { type: 'string', description: 'Кратко почему (до 12 слов), например «объём 3 л вместо 2 л» или «не указан материал»' },
+          },
+          required: ['i', 'fit', 'why'],
+        },
+      },
+    },
+    required: ['offers'],
+  },
+}
+
+// Возвращает { offers: [...с полями fit, fit_why], error? }. Без ключа ИИ товары не меняются.
+async function fitOffers(lot, offers) {
+  if (!ANTHROPIC_KEY || AI_MODE === 'off' || !offers.length) return { offers }
+  const cand = offers.filter(o => o.relevance >= 0.4).slice(0, 15)
+  if (!cand.length) return { offers }
+  const req = [lot.exact_product?.join('; ') || lot.name, specSection(lot.spec_text).slice(0, 3500), (lot.digest_lines || []).join('\n').slice(0, 1500)].filter(Boolean).join('\n\n')
+  try {
+    const res = await fetch(`${process.env.ANTHROPIC_BASE_URL || 'https://api.anthropic.com'}/v1/messages`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-api-key': ANTHROPIC_KEY, 'anthropic-version': '2023-06-01' },
+      body: JSON.stringify({
+        model: MODEL,
+        max_tokens: 1500,
+        system:
+          'Ты проверяешь, подходят ли найденные в магазинах товары под техническую спецификацию лота госзакупки. ' +
+          'Суди только по требованиям лота и названию товара. Если в названии нет данных по важному параметру, ставь maybe, а не yes. ' +
+          'Если явно не тот товар, другой объём, мощность или размер, ставь no. Ничего не выдумывай.',
+        tools: [FIT_TOOL],
+        tool_choice: { type: 'tool', name: 'offer_fit' },
+        messages: [{ role: 'user', content: `Требования лота:\n${req}\n\nНайденные товары:\n${cand.map((o, i) => `${i}) ${o.name} — ${fmtSum(o.price)} [${o.source || 'магазин'}]`).join('\n')}` }],
+      }),
+    })
+    if (!res.ok) throw new Error(`Anthropic ${res.status}${res.status === 401 ? ' (ключ не подходит: создайте API-ключ sk-ant-api03-… в console.anthropic.com)' : ''}`)
+    const data = await res.json()
+    const verdicts = data.content.find(b => b.type === 'tool_use')?.input?.offers
+    if (!Array.isArray(verdicts)) throw new Error('пустой ответ модели')
+    const out = []
+    for (const v of verdicts) {
+      const o = cand[v.i]
+      if (!o || v.fit === 'no') continue
+      // yes считаем точным совпадением, maybe остаётся «похожим»
+      out.push({ ...o, fit: v.fit, fit_why: v.why, relevance: v.fit === 'yes' ? Math.max(o.relevance, 0.99) : Math.min(o.relevance, 0.7) })
+    }
+    return { offers: out.sort((a, b) => a.price - b.price), dropped: cand.length - out.length }
+  } catch (e) {
+    console.error('[tenders] сверка с ТЗ не удалась:', e.message)
+    return { offers, error: e.message }
+  }
+}
+
 // Предложения магазина -> статистика цен. Сначала точные совпадения; если их нет, похожие (approx).
 function cleanOffers(res) {
   const similar = (res?.offers || []).filter(o => o.relevance >= 0.6)
@@ -503,11 +567,12 @@ function priceBlock(lot, res) {
     `💰 Цены (Satu.kz + Google Покупки) по запросу «${res.used_query}»: ${approx ? 'ПОХОЖИХ товаров' : 'точных совпадений'}: ${clean.length}${dropped ? ` (отброшено подозрительных цен: ${dropped})` : ''}`,
     `Мин ${fmtSum(min)} · медиана ${fmtSum(med)} · макс ${fmtSum(max)} за единицу`,
     'Дешевле всего:',
-    ...clean.slice(0, 3).map((o, i) => `${i + 1}) ${o.name} — ${fmtSum(o.price)}${o.price_from ? ' (от)' : ''}${o.orig_price ? ` (${o.orig_price} по курсу)` : ''} [${o.source || 'магазин'}]${o.in_stock ? '' : ' (под заказ)'}\n   ${o.url}`),
+    ...clean.slice(0, 3).map((o, i) => `${i + 1}) ${o.name} — ${fmtSum(o.price)}${o.price_from ? ' (от)' : ''}${o.orig_price ? ` (${o.orig_price} по курсу)` : ''} [${o.source || 'магазин'}]${o.fit === 'yes' ? ' ✓' : o.fit === 'maybe' ? ' ?' : ''}${o.fit_why ? ` — ${o.fit_why}` : ''}${o.in_stock ? '' : ' (под заказ)'}\n   ${o.url}`),
   ]
   if (approx) lines.push('⚠ Точного совпадения с названием из закупки нет: показаны похожие товары (объём, мощность и модель могут отличаться от спецификации). Маржа ориентировочная, сверьте параметры с PDF.')
   else if (clean.length < 3) lines.push('⚠ Мало предложений, оценка приблизительная.')
-  lines.push('Поиск идёт по названию товара и не сверяет все параметры спецификации, проверьте соответствие по ссылке.')
+  if (!clean.some(o => o.fit)) lines.push('Поиск идёт по названию товара и не сверяет все параметры спецификации (для сверки с ТЗ нужен ключ ИИ), проверьте соответствие по ссылке.')
+  else lines.push('Соответствие ТЗ оценено ИИ только по названию товара: параметры, которых в названии нет, проверьте на странице товара.')
   const rev = lot.price_per_unit
   if (typeof rev === 'number' && rev > 0) {
     const qty = Number(lot.quantity) || 1
@@ -548,7 +613,15 @@ async function lotPriceBlocks(t, aiQueries = {}, intl = {}) {
   const queryFor = l => aiQueries[String(l.number)] || priceQuery(l)
   const res = await fetchPrices(lots.map(queryFor))
   if (!res.ok && !(res.results || []).length) return [`💰 Цены: не удалось получить (${res.error})`]
-  return lots.map((l, i) => `Лот ${l.number}: ${l.exact_product?.[0]?.trim() || l.name}\n${priceBlock(l, res.results?.[i])}\n\n${intlLinks(queryFor(l), intl[String(l.number)])}`)
+  const notes = []
+  for (const [i, l] of lots.entries()) {
+    const r = res.results?.[i]
+    if (!r?.ok || !r.offers?.length) { notes.push(''); continue }
+    const f = await track('specs', 'Сверяю товары с ТЗ', fitOffers(l, r.offers))
+    r.offers = f.offers
+    notes.push(f.error ? `⚠ Сверка с ТЗ не выполнена: ${f.error}` : ANTHROPIC_KEY && AI_MODE !== 'off' ? `🧪 Сверка с ТЗ лота (ИИ): убрано не подходящих товаров ${f.dropped ?? 0}. Отметки: ✓ подходит по названию, ? часть параметров не видна.` : '')
+  }
+  return lots.map((l, i) => `Лот ${l.number}: ${l.exact_product?.[0]?.trim() || l.name}\n${priceBlock(l, res.results?.[i])}${notes[i] ? `\n${notes[i]}` : ''}\n\n${intlLinks(queryFor(l), intl[String(l.number)])}`)
 }
 
 // ---- Отбор по марже и сроку -----------------------------------------------------
