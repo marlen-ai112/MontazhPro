@@ -17,6 +17,8 @@
 // Приложение «AI-офис» (папка office/): задайте APP_KEY (ключ доступа, от 12 символов) и при необходимости APP_PORT (8787).
 // Оно открывается в браузере iPhone по адресу http://IP_сервера:8787 и получает те же результаты, что и Telegram.
 // По новым закупкам бот дополнительно присылает точный товар, техническую спецификацию и PDF лотов:
+//   TENDERS_MIN_MARGIN=40         порог маржи закупки, % (автопоиск шлёт только прошедшие)
+//   TENDERS_MIN_DAYS=3            до конца приёма заявок минимум столько суток
 //   TENDERS_DETAILS=0             выключить подробности (только список)
 //   TENDERS_DETAILS_MAX=10        сколько закупок за раз разбирать подробно
 //   TENDERS_LOTS_FULL=3           у скольких лотов закупки показывать спецификацию текстом (остальные списком)
@@ -344,6 +346,22 @@ async function sendDocument(chatId, filePath, caption) {
   if (!json.ok) throw new Error(`sendDocument: ${json.description}`)
 }
 
+// Присылает одну разобранную закупку: описание, разбор ИИ, цены и PDF спецификаций.
+async function sendOneTender(targets, t, useAi = false, { analysis: an = null, prices: pr = null, extra = '' } = {}) {
+  const analysis = an || (useAi && ANTHROPIC_KEY && AI_MODE !== 'off' ? await track('specs', 'ИИ разбирает лот', analyzeLots(t)) : null)
+  const prices = pr || (await lotPriceBlocks(t, analysis?.queries))
+  for (const id of targets) {
+    if (extra) await sendText(id, extra, 'prices').catch(() => {})
+    await sendText(id, describeTender(t), 'specs').catch(e => console.error('[tenders]', e.message))
+    if (analysis?.text) await sendText(id, analysis.text, 'specs').catch(() => {})
+    else if (useAi && (!ANTHROPIC_KEY || AI_MODE === 'off')) await sendText(id, 'Разбор агента «Спецификации» выключен: не задан ключ ANTHROPIC_API_KEY (или TENDERS_AI=off).', 'specs').catch(() => {})
+    for (const pb of prices) await sendText(id, pb, 'prices').catch(() => {})
+    for (const l of (t.lots || []).slice(0, PDF_MAX)) {
+      if (l.spec_pdf) await sendDocument(id, l.spec_pdf, `Техническая спецификация, лот ${l.number}`).catch(e => console.error('[tenders]', e.message))
+    }
+  }
+}
+
 // Разбирает закупки подробно и шлёт каждому получателю: описание, спецификацию и PDF.
 async function sendDetails(targets, ids, { ai: useAi = false } = {}) {
   if (!ids.length) return
@@ -359,17 +377,7 @@ async function sendDetails(targets, ids, { ai: useAi = false } = {}) {
       for (const id of targets) await sendText(id, `№${t.id}: подробности недоступны (${t.error})`, 'specs').catch(() => {})
       continue
     }
-    const analysis = useAi && ANTHROPIC_KEY && AI_MODE !== 'off' ? await track('specs', 'ИИ разбирает лот', analyzeLots(t)) : null
-    const prices = await lotPriceBlocks(t, analysis?.queries)
-    for (const id of targets) {
-      await sendText(id, describeTender(t), 'specs').catch(e => console.error('[tenders]', e.message))
-      if (analysis?.text) await sendText(id, analysis.text, 'specs').catch(() => {})
-      else if (useAi && (!ANTHROPIC_KEY || AI_MODE === 'off')) await sendText(id, 'Разбор агента «Спецификации» выключен: не задан ключ ANTHROPIC_API_KEY (или TENDERS_AI=off).', 'specs').catch(() => {})
-      for (const pb of prices) await sendText(id, pb, 'prices').catch(() => {})
-      for (const l of (t.lots || []).slice(0, PDF_MAX)) {
-        if (l.spec_pdf) await sendDocument(id, l.spec_pdf, `Техническая спецификация, лот ${l.number}`).catch(e => console.error('[tenders]', e.message))
-      }
-    }
+    await sendOneTender(targets, t, useAi)
   }
   if (ids.length > list.length) {
     const rest = ids.length - list.length
@@ -422,24 +430,26 @@ const median = a => {
 // Запрос для поиска цен: точное название товара из лота.
 const priceQuery = l => (l.exact_product?.length ? l.exact_product[0] : [l.name, l.brief].filter(Boolean).join(' ')).trim()
 
+// Предложения магазина -> статистика цен. Сначала точные совпадения; если их нет, похожие (approx).
+function cleanOffers(res) {
+  const similar = (res?.offers || []).filter(o => o.relevance >= 0.6)
+  const exact = similar.filter(o => o.relevance >= 0.99)
+  const rel = exact.length ? exact : similar
+  if (!rel.length) return null
+  // Отсекаем явные ошибки в данных магазина (цена в разы ниже или выше типичной).
+  const med0 = median(rel.map(o => o.price))
+  const clean = rel.length >= 3 ? rel.filter(o => o.price >= med0 * 0.2 && o.price <= med0 * 5) : rel
+  const prices = clean.map(o => o.price)
+  return { clean, approx: !exact.length, dropped: rel.length - clean.length, min: Math.min(...prices), med: median(prices), max: Math.max(...prices) }
+}
+
 // Считает маржу и возвращает текст по лоту. res — результат prices.py по этому лоту.
 function priceBlock(lot, res) {
   if (!res) return ''
   if (!res.ok) return `💰 Цены: не удалось получить (${res.error || 'нет данных'})`
-  const similar = res.offers.filter(o => o.relevance >= 0.6)
-  // Сначала точные совпадения (все слова и числа запроса); если их нет, берём похожие и предупреждаем.
-  const exact = similar.filter(o => o.relevance >= 0.99)
-  const rel = exact.length ? exact : similar
-  const approx = !exact.length
-  if (!rel.length) return `💰 Цены Satu.kz по запросу «${res.used_query}»: подходящих товаров не найдено. Нужен ручной поиск или уточнение модели.`
-  // Отсекаем явные ошибки в данных магазина (цена в разы ниже или выше типичной).
-  const med0 = median(rel.map(o => o.price))
-  const clean = rel.length >= 3 ? rel.filter(o => o.price >= med0 * 0.2 && o.price <= med0 * 5) : rel
-  const dropped = rel.length - clean.length
-  const prices = clean.map(o => o.price)
-  const min = Math.min(...prices)
-  const med = median(prices)
-  const max = Math.max(...prices)
+  const st = cleanOffers(res)
+  if (!st) return `💰 Цены Satu.kz по запросу «${res.used_query}»: подходящих товаров не найдено. Нужен ручной поиск или уточнение модели.`
+  const { clean, approx, dropped, min, med, max } = st
   const lines = [
     `💰 Цены Satu.kz по запросу «${res.used_query}»: ${approx ? 'ПОХОЖИХ товаров' : 'точных совпадений'}: ${clean.length}${dropped ? ` (отброшено подозрительных цен: ${dropped})` : ''}`,
     `Мин ${fmtSum(min)} · медиана ${fmtSum(med)} · макс ${fmtSum(max)} за единицу`,
@@ -474,6 +484,77 @@ async function lotPriceBlocks(t, aiQueries = {}) {
   if (!res.ok && !(res.results || []).length) return [`💰 Цены: не удалось получить (${res.error})`]
   return lots.map((l, i) => `Лот ${l.number}: ${l.exact_product?.[0]?.trim() || l.name}\n${priceBlock(l, res.results?.[i])}`)
 }
+
+// ---- Отбор по марже и сроку -----------------------------------------------------
+//   TENDERS_MIN_MARGIN=40      минимальная маржа закупки, % (считается по медианной цене в магазине)
+//   TENDERS_MIN_DAYS=3         до конца приёма заявок должно остаться не меньше стольких суток
+const MIN_MARGIN = Number(process.env.TENDERS_MIN_MARGIN ?? 40)
+const MIN_DAYS = Number(process.env.TENDERS_MIN_DAYS ?? 3)
+const SCREEN_BATCH = 4 // сколько закупок читать за один запуск браузера
+
+// Хватает ли времени на подачу заявки (если даты нет, не отбрасываем).
+function enoughTime(item) {
+  const end = new Date(item.acceptanceEndDateTime).getTime()
+  return isNaN(end) || end - Date.now() >= MIN_DAYS * 86400000
+}
+
+// Маржа закупки по лотам, для которых нашлись цены: прибыль / выручка (по медианной и минимальной цене).
+function evaluateTender(t, res) {
+  let rev = 0, profMed = 0, profMin = 0, covered = 0, exactAll = true, found = 0
+  const lots = (t.lots || []).slice(0, PRICE_LOTS)
+  lots.forEach((l, i) => {
+    const st = cleanOffers(res?.results?.[i])
+    const price = l.price_per_unit
+    if (!st || !(price > 0)) return
+    const qty = Number(l.quantity) || 1
+    found++
+    rev += price * qty
+    profMed += (price * (1 - TAX - EXTRA) - st.med) * qty
+    profMin += (price * (1 - TAX - EXTRA) - st.min) * qty
+    covered += price * qty
+    if (st.approx) exactAll = false
+  })
+  const total = Number(t.sum) || rev
+  const coverage = total > 0 ? covered / total : 0
+  return {
+    found, exactAll, coverage,
+    pctMed: rev ? (profMed / rev) * 100 : null,
+    pctMin: rev ? (profMin / rev) * 100 : null,
+    profitMed: profMed,
+  }
+}
+
+// Разбирает закупки и делит на: прошли порог / проверить вручную / не прошли.
+async function screenTenders(items) {
+  const out = { pass: [], check: [], fail: [] }
+  const ids = items.map(i => String(i.id))
+  for (let i = 0; i < ids.length; i += SCREEN_BATCH) {
+    const det = await fetchDetails(ids.slice(i, i + SCREEN_BATCH))
+    if (!det.ok) {
+      console.error('[tenders] отбор:', det.error)
+      for (const id of ids.slice(i, i + SCREEN_BATCH)) out.check.push({ t: { id, number: id, name: '' }, why: `подробности недоступны (${det.error})` })
+      continue
+    }
+    for (const t of det.tenders) {
+      if (!t.ok) { out.check.push({ t, why: `подробности недоступны (${t.error})` }); continue }
+      const res = process.env.TENDERS_PRICES === '0' ? null : await fetchPrices((t.lots || []).slice(0, PRICE_LOTS).map(priceQuery))
+      const ev = evaluateTender(t, res)
+      const row = { t, ev, res }
+      if (ev.found === 0 || ev.pctMed == null) out.check.push({ ...row, why: 'цены в магазине не найдены' })
+      else if (ev.coverage < 0.5) out.check.push({ ...row, why: `цены найдены только для ${Math.round(ev.coverage * 100)}% суммы закупки` })
+      else if (ev.pctMed >= MIN_MARGIN && ev.exactAll) out.pass.push(row)
+      else if (ev.pctMed >= MIN_MARGIN) out.check.push({ ...row, why: 'маржа высокая, но товары в магазине только похожие, не точные' })
+      else out.fail.push(row)
+    }
+  }
+  const byProfit = (a, b) => (b.ev?.profitMed ?? 0) - (a.ev?.profitMed ?? 0)
+  out.pass.sort(byProfit)
+  out.check.sort(byProfit)
+  out.fail.sort(byProfit)
+  return out
+}
+
+const lineOf = r => `№${r.t.number} · ${r.t.name || ''} · ${r.t.sum != null ? fmtSum(r.t.sum) : '—'} · приём до ${fmtDate(r.t.accept_until)}`
 
 // Госзакупки (goszakup.gov.kz): второй источник. GOSZAKUP=0 выключает, GOSZAKUP_PAGES=3 — сколько страниц читать.
 function fetchGoszakupRaw({ min = TENDERS.min, max = TENDERS.max } = {}) {
@@ -560,16 +641,42 @@ async function checkTenders(targets, { all = false, report = false } = {}) {
       return
     }
     for (const sec of sections) {
+      // Автопоиск: берём только закупки, до конца приёма которых осталось не меньше TENDERS_MIN_DAYS суток.
+      const all0 = sec.items.length
+      if (!all) sec.items = sec.items.filter(enoughTime)
+      const tooLate = all0 - sec.items.length
       if (!sec.items.length) {
-        if (all || report) for (const id of targets) await sendText(id, `${sec.title}: ${sec.ok ? 'новых закупок нет' : 'источник не ответил'}.`, 'tenders').catch(() => {})
+        if (all || report) for (const id of targets) await sendText(id, `${sec.title}: ${sec.ok ? 'новых подходящих закупок нет' : 'источник не ответил'}${tooLate ? ` (пропущено со сроком менее ${MIN_DAYS} дн.: ${tooLate})` : ''}.`, 'tenders').catch(() => {})
         continue
       }
-      const header = `${sec.title}: ${what} ${sec.items.length}. Товар, запрос ценовых предложений, ${range}. По возрастанию суммы.`
-      for (const id of targets) await sendTenders(id, header, sec.items).catch(e => console.error('[tenders]', e.message))
-      // Самрук-Қазына: сразу присылаем спецификацию и точный товар по новым закупкам. Для /tenders (весь список) — по запросу /tender <номер>.
-      if (sec.details && !all && process.env.TENDERS_DETAILS !== '0') {
-        await sendDetails(targets, sec.items.map(i => String(i.id)), { ai: AI_MODE === 'auto' })
+      // Команда /tenders (all): список целиком, без отбора.
+      if (all) {
+        const header = `${sec.title}: ${what} ${sec.items.length}. Товар, запрос ценовых предложений, ${range}. По возрастанию суммы.`
+        for (const id of targets) await sendTenders(id, header, sec.items).catch(e => console.error('[tenders]', e.message))
+        continue
       }
+      // Самрук-Қазына в автопоиске: читаем спецификации, ищем цены, считаем маржу и присылаем только прошедшие порог.
+      if (sec.details && process.env.TENDERS_DETAILS !== '0') {
+        const sc = await screenTenders(sec.items)
+        const head = `${sec.title}: просмотрено ${sec.items.length}. Маржа от ${MIN_MARGIN}% (по медианной цене Satu.kz), приём ещё минимум ${MIN_DAYS} дн.${tooLate ? ` Пропущено по сроку: ${tooLate}.` : ''}\n✅ прошли: ${sc.pass.length} · 🟡 проверить вручную: ${sc.check.length} · ⚪ не прошли: ${sc.fail.length}`
+        for (const id of targets) await sendText(id, head, 'tenders').catch(() => {})
+        for (const r of sc.pass) {
+          const ev = r.ev
+          const extra = `✅ МАРЖА ${ev.pctMed.toFixed(0)}% (по медианной цене), по минимальной ${ev.pctMin.toFixed(0)}%. Ориентировочная прибыль ${fmtSum(Math.round(ev.profitMed))}. Налог ${Math.round(TAX * 100)}% и прочее ${Math.round(EXTRA * 100)}% учтены.`
+          await sendOneTender(targets, r.t, false, { prices: (r.t.lots || []).slice(0, PRICE_LOTS).map((l, i) => `Лот ${l.number}: ${l.exact_product?.[0]?.trim() || l.name}\n${priceBlock(l, r.res?.results?.[i])}`), extra })
+        }
+        if (sc.check.length) {
+          const txt = '🟡 Проверить вручную (автоматически оценить не удалось):\n' + sc.check.map(r => `${lineOf(r)}\n   причина: ${r.why}${r.ev?.pctMed != null ? ` (маржа ~${r.ev.pctMed.toFixed(0)}%)` : ''}`).join('\n')
+          for (const id of targets) await sendText(id, txt, 'tenders').catch(() => {})
+        }
+        if (sc.fail.length && targets.includes('app')) {
+          await sendText('app', '⚪ Не прошли порог маржи:\n' + sc.fail.map(r => `${lineOf(r)} · маржа ~${r.ev.pctMed.toFixed(0)}%`).join('\n'), 'tenders').catch(() => {})
+        }
+        continue
+      }
+      // Госзакупки: подробностей и цен автоматически нет, маржу оценить нельзя. Присылаем список (после фильтра по сроку).
+      const header = `${sec.title}: ${what} ${sec.items.length}. Товар, запрос ценовых предложений, ${range}. По возрастанию суммы.${sec.details ? '' : ' Маржа не оценивалась: пришлите /tender или откройте закупку.'}${tooLate ? ` Пропущено по сроку: ${tooLate}.` : ''}`
+      for (const id of targets) await sendTenders(id, header, sec.items).catch(e => console.error('[tenders]', e.message))
     }
   } finally {
     tendersBusy = false
