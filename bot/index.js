@@ -186,9 +186,12 @@ const DETAILS_MAX = Number(process.env.TENDERS_DETAILS_MAX ?? 10) // сколь�
 const LOTS_FULL = Number(process.env.TENDERS_LOTS_FULL ?? 3) // у скольких лотов закупки показывать спецификацию текстом
 const PDF_MAX = Number(process.env.TENDERS_PDF_MAX ?? 5) // сколько PDF слать на закупку
 
+//   TENDERS_PORTAL_TIMEOUT=120   сколько секунд ждать ответ портала zakup.sk.kz (на слабом сервере 45 мало)
+const PORTAL_TIMEOUT = Number(process.env.TENDERS_PORTAL_TIMEOUT ?? 120)
 function runDetails(script, ids, perTenderMs) {
   return new Promise(resolve => {
     const args = [path.join(ROOT, 'tenders', script), '--ids', ids.join(','), '--out-dir', SPECS_DIR]
+    if (script === 'zakup_details.py') args.push('--timeout', String(PORTAL_TIMEOUT))
     if (process.env.TENDERS_HEADED === '1') args.push('--headed')
     const p = spawn(PYTHON, args, { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'] })
     let out = ''
@@ -220,7 +223,7 @@ async function fetchDetailsRaw(ids) {
   const gz = ids.filter(isGz).map(bareId)
   const sk = ids.filter(i => !isGz(i)).map(bareId)
   const parts = await Promise.all([
-    sk.length ? runDetails('zakup_details.py', sk, 60000) : null,
+    sk.length ? runDetails('zakup_details.py', sk, PORTAL_TIMEOUT * 1000 + 60000) : null,
     gz.length ? runDetails('goszakup_details.py', gz, 240000) : null,
   ])
   const done = parts.filter(Boolean)
