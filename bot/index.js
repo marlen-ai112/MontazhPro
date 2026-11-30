@@ -594,7 +594,7 @@ let tendersFailures = 0
 let gzFailures = 0
 
 // all=false: слать только новые закупки (автопоиск); all=true: весь список (команда /tenders).
-async function checkTenders(targets, { all = false, report = false } = {}) {
+async function checkTenders(targets, { all = false, report = false, screen = false, limit = 0 } = {}) {
   if (tendersBusy) return
   tendersBusy = true
   try {
@@ -623,7 +623,7 @@ async function checkTenders(targets, { all = false, report = false } = {}) {
 
     // Отдельный список на каждый портал, по возрастанию суммы (с самых дешёвых, от нижней границы и выше).
     const byPrice = (a, b) => (a.sumTruNoNds ?? Infinity) - (b.sumTruNoNds ?? Infinity)
-    const pick = list => (all || first ? list : list.filter(i => !seen.has(String(i.id)))).sort(byPrice)
+    const pick = list => (all || first || screen ? list : list.filter(i => !seen.has(String(i.id)))).sort(byPrice)
     const sections = []
     if (gz) sections.push({ title: '🏛 Госзакупки (goszakup.gov.kz)', items: pick(okGz), ok: gz.ok, details: false })
     sections.push({ title: '🏢 Самрук-Қазына (zakup.sk.kz)', items: pick(okSk), ok: sk.ok, details: true })
@@ -645,6 +645,7 @@ async function checkTenders(targets, { all = false, report = false } = {}) {
       const all0 = sec.items.length
       if (!all) sec.items = sec.items.filter(enoughTime)
       const tooLate = all0 - sec.items.length
+      if (screen && limit > 0) sec.items = sec.items.slice(0, limit) // тестовый запуск: только первые N закупок
       if (!sec.items.length) {
         if (all || report) for (const id of targets) await sendText(id, `${sec.title}: ${sec.ok ? 'новых подходящих закупок нет' : 'источник не ответил'}${tooLate ? ` (пропущено со сроком менее ${MIN_DAYS} дн.: ${tooLate})` : ''}.`, 'tenders').catch(() => {})
         continue
@@ -994,6 +995,7 @@ async function explore(chatId, url, clickText) {
 const HELP = `Команды:
 /tenders — найти закупки (товар, запрос ценовых предложений)
 /tender 1275177 — точный товар, спецификация, цены и маржа по закупке
+/margin 6 — тестовый отбор по марже на первых N текущих закупках (по умолчанию 6)
 /price насос ручной гидравлический 2л | 130000 — цены на товар; после «|» цена заказчика за единицу для расчёта маржи
 /explore https://сайт — изучить страницу нового источника закупок (служебная)
 PDF: пришлите PDF боту (документом) или загрузите кнопкой 📎: бот определит, какой товар нужен, достанет требования и найдёт цены. В подписи можно «| цена заказчика».
@@ -1033,6 +1035,12 @@ async function handleMessage(chatId, text) {
   if (text === '/tenders') {
     await sendText(chatId, 'Ищу закупки на портале, это займёт около минуты…', 'tenders')
     return checkTenders([chatId], { all: true })
+  }
+  const scr = text.match(/^\/margin(?:\s+(\d{1,2}))?$/)
+  if (scr) {
+    const n = Number(scr[1] || 6)
+    await sendText(chatId, `Тестовый отбор по марже: беру ${n} самых дешёвых текущих закупок (срок не менее ${MIN_DAYS} дн.), читаю спецификации и ищу цены. Это займёт несколько минут…`, 'tenders')
+    return checkTenders([chatId], { screen: true, report: true, limit: n })
   }
   const one = text.match(/^\/tender\s+№?(\d{5,9})\b/)
   if (one) {
