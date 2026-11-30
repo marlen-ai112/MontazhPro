@@ -43,17 +43,27 @@ const ALLOWED = (process.env.ALLOWED_CHAT_IDS || '')
   .filter(Boolean)
 
 const MAX_HISTORY = 20
-const MAX_TOOL_STEPS = 5
+const MAX_TOOL_STEPS = 8
 const TG_BASE = process.env.TELEGRAM_API_BASE || 'https://api.telegram.org'
 const TG_API = `${TG_BASE}/bot${TG_TOKEN}`
 // Отдельный бот только для рассылки закупок (необязательно): создайте его в @BotFather, откройте его в Telegram
 // и нажмите «Запустить» (иначе Telegram не даст ему писать вам). Команды по-прежнему принимает основной бот.
 const TENDERS_BOT_TOKEN = process.env.TENDERS_BOT_TOKEN || ''
 
-const SYSTEM_PROMPT = `Ты личный помощник пользователя. Отвечай по-русски, коротко и по делу.
-Когда пользователь спрашивает, что делать, давай понятный пронумерованный список шагов.
-Если чего-то не знаешь, так и скажи, не выдумывай.
-Для поиска закупок на портале zakup.sk.kz (товары, запрос ценовых предложений) используй инструмент search_tenders. Не выдумывай тендеры, суммы и ссылки: показывай только то, что вернул инструмент. Если инструмент вернул ошибку, так и скажи.`
+const SYSTEM_PROMPT = `Ты «Помощник», руководитель ИИ-офиса поставщика (Казахстан, закупки zakup.sk.kz и goszakup.gov.kz). Отвечай по-русски, коротко и по делу.
+Ты координируешь агентов и сам решаешь, кого и когда подключить:
+• Сыщик (search_tenders): ищет закупки.
+• Учёный и Трейдер (lot_report): по номеру закупки и лота открывают закупку, читают спецификацию, определяют точный товар, ищут цены в магазинах, сверяют их с ТЗ, считают маржу и дают ссылки на зарубежные площадки.
+• Трейдер отдельно (price_check): цены и маржа по названию товара.
+• Отбор по марже (run_margin_screen): долгий прогон по текущим закупкам, результат придёт в чат отдельными сообщениями.
+• office_status: кто чем занят сейчас.
+Правила:
+1. Не выдумывай закупки, суммы, цены, ссылки и параметры. Говори только то, что вернули инструменты. Если инструмент вернул ошибку, так и скажи и предложи, что делать.
+2. Если для лота не хватает номера закупки или лота, спроси. Номер лота: порядковый номер в закупке (1, 2, …).
+3. Для запросов «найди самые выгодные» сначала уточни порог маржи только если пользователь его не назвал; порог по умолчанию 40%, срок приёма не менее 3 дней.
+4. После работы инструментов дай итог: что нашёл, маржа, что проверить вручную, следующий шаг. Цена в магазине розничная, налог и доставка учтены только приблизительно: напомни, что решение принимает пользователь.
+5. Долгие инструменты (lot_report, run_margin_screen) занимают минуты: предупреди об этом перед запуском.
+6. Видеомонтаж ты не запускаешь: попроси прислать видео боту или загрузить в приложении кнопкой 📎.`
 
 // ---- Реестр инструментов -------------------------------------------------
 // Чтобы подключить инструмент, вызовите registerTool(definition, run) до запуска:
@@ -382,6 +392,13 @@ async function sendDocument(chatId, filePath, caption) {
   if (!json.ok) throw new Error(`sendDocument: ${json.description}`)
 }
 
+// Лот закупки по номеру лота, записи «закупка-лот» или порядковому номеру (1, 2, …).
+function findLot(t, want) {
+  const lots = t.lots || []
+  const w = String(want)
+  return lots.find(l => String(l.number) === w || String(l.number) === `${bareId(t.id)}-${w}`) || lots[Number(w) - 1] || null
+}
+
 // Присылает одну разобранную закупку: описание, разбор ИИ, цены и PDF спецификаций.
 async function sendOneTender(targets, t, useAi = false, { analysis: an = null, prices: pr = null, extra = '' } = {}) {
   const analysis = an || (useAi && ANTHROPIC_KEY && AI_MODE !== 'off' ? await track('specs', 'ИИ разбирает лот', analyzeLots(t)) : null)
@@ -416,9 +433,7 @@ async function sendDetails(targets, ids, { ai: useAi = false, lot: lotSel = null
       // Один лот: по номеру лота из карточки, по записи «закупка-лот» или по порядковому номеру в списке лотов.
       const lots = t.lots || []
       const want = String(lotSel)
-      const found =
-        lots.find(l => String(l.number) === want || String(l.number) === `${bareId(t.id)}-${want}`) ||
-        lots[Number(want) - 1]
+      const found = findLot(t, want)
       if (!found) {
         const list = lots.slice(0, 30).map((l, i) => `${i + 1}) лот ${l.number}: ${l.exact_product?.[0]?.trim() || l.name}`).join('\n')
         for (const id of targets) await sendText(id, `В закупке №${t.number || t.id} нет лота «${want}». Лоты закупки:\n${list || 'не удалось прочитать лоты'}\nПример: /price ${bareId(t.id)} 2`, 'prices').catch(() => {})
@@ -1020,15 +1035,15 @@ async function handleTelegramVideo(chatId, msg) {
 }
 
 // ---- Claude --------------------------------------------------------------
-async function ask(history) {
+async function ask(history, chatId) {
   const convo = [...history]
   const tools = [...toolMap.values()].map(t => t.definition)
 
   for (let step = 0; step < MAX_TOOL_STEPS; step++) {
-    const body = { model: MODEL, max_tokens: 1024, system: SYSTEM_PROMPT, messages: convo }
+    const body = { model: MODEL, max_tokens: 1500, system: SYSTEM_PROMPT, messages: convo }
     if (tools.length) body.tools = tools
 
-    const res = await fetch('https://api.anthropic.com/v1/messages', {
+    const res = await fetch(`${process.env.ANTHROPIC_BASE_URL || 'https://api.anthropic.com'}/v1/messages`, {
       method: 'POST',
       headers: {
         'content-type': 'application/json',
@@ -1049,7 +1064,7 @@ async function ask(history) {
         const tool = toolMap.get(block.name)
         let output
         try {
-          output = tool ? await tool.run(block.input) : JSON.stringify({ error: `Неизвестный инструмент: ${block.name}` })
+          output = tool ? await tool.run(block.input, { chatId }) : JSON.stringify({ error: `Неизвестный инструмент: ${block.name}` })
         } catch (e) {
           output = JSON.stringify({ error: e.message })
         }
@@ -1213,7 +1228,7 @@ async function handleMessage(chatId, text) {
   hist.push({ role: 'user', content: text })
 
   try {
-    const reply = await track('assistant', 'Отвечаю на вопрос', ask(trimHistory(hist)))
+    const reply = await track('assistant', 'Отвечаю на вопрос', ask(trimHistory(hist), chatId))
     hist.push({ role: 'assistant', content: reply })
     histories.set(chatId, trimHistory(hist))
     await sendText(chatId, reply, 'assistant')
@@ -1223,7 +1238,88 @@ async function handleMessage(chatId, text) {
   }
 }
 
+// ---- Руководитель офиса: инструменты, которыми ИИ-помощник управляет агентами -------
+function registerCoordinatorTools() {
+  if (toolMap.has('lot_report')) return
+  registerTool(
+    {
+      name: 'lot_report',
+      description:
+        'Полный разбор одной закупки или одного лота: открывает закупку на портале (zakup.sk.kz 7 цифр, goszakup.gov.kz 8 цифр), читает спецификацию, определяет точный товар, ищет цены (Satu, Google), сверяет товары с ТЗ, считает маржу, даёт ссылки на зарубежные сайты. Занимает 2–5 минут. Спецификации (PDF) отправляются пользователю в чат.',
+      input_schema: {
+        type: 'object',
+        properties: {
+          tender: { type: 'string', description: 'Номер закупки, только цифры' },
+          lot: { type: 'string', description: 'Номер лота (порядковый 1, 2, … или номер из карточки). Если не указан, разбираются первые лоты закупки' },
+        },
+        required: ['tender'],
+      },
+    },
+    async (input, ctx = {}) => {
+      const id = String(input?.tender || '').replace(/\D/g, '')
+      if (!id) return JSON.stringify({ error: 'Не указан номер закупки' })
+      const res = await fetchDetails([id])
+      const t = (res.tenders || [])[0]
+      if (!res.ok || !t || !t.ok) return JSON.stringify({ error: t?.error || res.error || 'Портал не вернул данные закупки' })
+      let tt = t
+      if (input?.lot) {
+        const found = findLot(t, input.lot)
+        if (!found) return JSON.stringify({ error: `Лота «${input.lot}» в закупке нет`, lots: (t.lots || []).slice(0, 30).map((l, i) => `${i + 1}) ${l.number}: ${l.exact_product?.[0]?.trim() || l.name}`) })
+        tt = { ...t, lots: [found], lots_total: 1 }
+      }
+      const analysis = await track('specs', 'ИИ разбирает лот', analyzeLots(tt))
+      const prices = await lotPriceBlocks(tt, analysis?.queries, analysis?.intl)
+      if (ctx.chatId) {
+        const files = [...new Set([...(tt.lots || []).map(l => l.spec_pdf), ...(tt.documents || []).map(d => d.path)].filter(Boolean))].slice(0, PDF_MAX)
+        for (const f of files) await sendDocument(ctx.chatId, f, `Документ закупки №${tt.number}`).catch(() => {})
+      }
+      return [describeTender(tt), analysis?.text, ...prices].filter(Boolean).join('\n\n').slice(0, 12000)
+    },
+  )
+  registerTool(
+    {
+      name: 'price_check',
+      description: 'Цены на товар по названию (Satu.kz и Google Покупки) и маржа, если указана цена заказчика за единицу.',
+      input_schema: {
+        type: 'object',
+        properties: {
+          query: { type: 'string', description: 'Название товара с главным параметром, например «насос ручной гидравлический 2л»' },
+          customer_price: { type: 'number', description: 'Цена заказчика за единицу, тг (для расчёта маржи)' },
+        },
+        required: ['query'],
+      },
+    },
+    async input => {
+      const res = await fetchPrices([String(input.query)])
+      return res.ok ? priceBlock({ price_per_unit: Number(input.customer_price) || undefined, quantity: 1 }, res.results?.[0]) : JSON.stringify({ error: res.error })
+    },
+  )
+  registerTool(
+    {
+      name: 'run_margin_screen',
+      description: 'Запускает отбор текущих закупок Самрук-Қазына по марже (порог TENDERS_MIN_MARGIN, срок приёма не менее TENDERS_MIN_DAYS). Идёт несколько минут, результат приходит в чат отдельными сообщениями.',
+      input_schema: { type: 'object', properties: { limit: { type: 'number', description: 'Сколько закупок проверить (по умолчанию 6, не больше 20)' } }, required: [] },
+    },
+    async (input, ctx = {}) => {
+      if (!ctx.chatId) return JSON.stringify({ error: 'Нет чата для результата' })
+      const n = Math.min(20, Math.max(1, Number(input?.limit) || 6))
+      checkTenders([ctx.chatId], { screen: true, report: true, limit: n }).catch(e => console.error('[tenders]', e.message))
+      return `Запущено: проверяю ${n} закупок, порог маржи ${MIN_MARGIN}%, срок не менее ${MIN_DAYS} дн. Результат придёт в чат через несколько минут.`
+    },
+  )
+  registerTool(
+    {
+      name: 'office_status',
+      description: 'Кто из сотрудников офиса (агентов) сейчас чем занят.',
+      input_schema: { type: 'object', properties: {}, required: [] },
+    },
+    async () => JSON.stringify(Object.fromEntries(Object.entries(agents).map(([k, v]) => [k, v.status === 'working' ? `занят: ${v.task}` : v.status === 'idle' ? 'свободен' : v.status]))),
+  )
+}
+
+
 async function main() {
+  registerCoordinatorTools()
   if (!TG_TOKEN) {
     console.error('Нужна переменная TELEGRAM_BOT_TOKEN')
     process.exit(1)
