@@ -53,16 +53,17 @@ cx, left = W // 2, 60
 def centered(text, y, f, fill):
     w = f.getlength(text); d.text((cx - w / 2, y), text, font=f, fill=fill); return w
 
-# 1) зачёркнутая цена - плашка сверху (на спокойной стене)
-txt = a.top
-f1 = fit(txt, 800, 58)
-w = f1.getlength(txt)
-ov = Image.new("RGBA", (W, H), (0, 0, 0, 0)); od = ImageDraw.Draw(ov)
-od.rounded_rectangle([cx - w / 2 - 36, 250, cx + w / 2 + 36, 250 + f1.size + 44], radius=30, fill=(9, 9, 20, 175))
-img = Image.alpha_composite(img.convert("RGBA"), ov).convert("RGB"); d = ImageDraw.Draw(img)
-centered(txt, 250 + 20, f1, (255, 255, 255))
-yl = 250 + 20 + f1.size * 0.62
-if a.strike: d.line([(cx - w / 2, yl), (cx + w / 2, yl)], fill=PINK, width=8)
+if a.top:
+    # 1) зачёркнутая цена - плашка сверху (на спокойной стене)
+    txt = a.top
+    f1 = fit(txt, 800, 58)
+    w = f1.getlength(txt)
+    ov = Image.new("RGBA", (W, H), (0, 0, 0, 0)); od = ImageDraw.Draw(ov)
+    od.rounded_rectangle([cx - w / 2 - 36, 250, cx + w / 2 + 36, 250 + f1.size + 44], radius=30, fill=(9, 9, 20, 175))
+    img = Image.alpha_composite(img.convert("RGBA"), ov).convert("RGB"); d = ImageDraw.Draw(img)
+    centered(txt, 250 + 20, f1, (255, 255, 255))
+    yl = 250 + 20 + f1.size * 0.62
+    if a.strike: d.line([(cx - w / 2, yl), (cx + w / 2, yl)], fill=PINK, width=8)
 
 # 2) главный заголовок
 lines = [a.h1, a.h2]
@@ -75,16 +76,18 @@ for i, line in enumerate(lines):
     d.text((cx - f.getlength(line) / 2 + 5, y + 6), line, font=f, fill=(0, 0, 0))
     centered(line, y, f, (255, 255, 255))
 
-# 3) розовая плашка
-t3 = a.pill
-f3 = fit(t3, 900, 78); w3 = f3.getlength(t3)
-px, py, ph = cx - w3 / 2 - 40, 1655, f3.size + 44
-d.rounded_rectangle([px, py, px + w3 + 80, py + ph], radius=26, fill=PINK)
-d.text((cx - w3 / 2, py + 12), t3, font=f3, fill=(255, 255, 255))
+if a.pill:
+    # 3) розовая плашка
+    t3 = a.pill
+    f3 = fit(t3, 900, 78); w3 = f3.getlength(t3)
+    px, py, ph = cx - w3 / 2 - 40, 1655, f3.size + 44
+    d.rounded_rectangle([px, py, px + w3 + 80, py + ph], radius=26, fill=PINK)
+    d.text((cx - w3 / 2, py + 12), t3, font=f3, fill=(255, 255, 255))
 
 # 4) призыв внизу (вне безопасной зоны сетки, но видно в ленте)
-f4 = font(46); t4 = a.cta
-centered(t4, 1808, f4, (255, 255, 255))
+if a.cta:
+    f4 = font(46); t4 = a.cta
+    centered(t4, 1808, f4, (255, 255, 255))
 img.save(a.dst)
 img.convert("RGB").save(a.dst.rsplit(".", 1)[0] + ".jpg", quality=94)
 print("ok", a.dst)
