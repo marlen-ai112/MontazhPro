@@ -5,7 +5,7 @@ cuts.json - вырезанные интервалы (для пересчёта �
 import argparse, json, re
 ap = argparse.ArgumentParser()
 ap.add_argument("words"); ap.add_argument("dst"); ap.add_argument("--cuts"); ap.add_argument("--y", type=int, default=1240)
-ap.add_argument("--size", type=int, default=96); ap.add_argument("--per", type=int, default=3)
+ap.add_argument("--size", type=int, default=96); ap.add_argument("--hl", default="00D6FF", help="цвет текущего слова BGR, FFFFFF = белый"); ap.add_argument("--outline", type=int, default=9); ap.add_argument("--shadow", type=int, default=4); ap.add_argument("--per", type=int, default=3)
 a = ap.parse_args()
 W = json.load(open(a.words)); cuts = json.load(open(a.cuts)) if a.cuts else []
 def mp(t):
@@ -48,7 +48,7 @@ WrapStyle: 2
 
 [V4+ Styles]
 Format: Name,Fontname,Fontsize,PrimaryColour,SecondaryColour,OutlineColour,BackColour,Bold,Italic,Underline,StrikeOut,ScaleX,ScaleY,Spacing,Angle,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV,Encoding
-Style: Main,Inter ExtraBold,{a.size},&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,0,0,0,0,100,100,0,0,1,9,4,5,60,60,60,1
+Style: Main,Inter ExtraBold,{a.size},&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,0,0,0,0,100,100,0,0,1,{a.outline},{a.shadow},5,60,60,60,1
 
 [Events]
 Format: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text
@@ -61,7 +61,7 @@ for ci, card in enumerate(cards):
         if k + 1 == len(card) and nxt and nxt - s < 0.7: e = nxt
         parts = []
         for j, (w2, _) in enumerate(card):
-            if j == k: parts.append("{\\c&H00D6FF&\\fscx112\\fscy112}" + w2 + "{\\c&HFFFFFF&\\fscx100\\fscy100}")
+            if j == k: parts.append("{\\c&H"+a.hl+"&\\fscx112\\fscy112}" + w2 + "{\\c&HFFFFFF&\\fscx100\\fscy100}")
             else: parts.append(w2)
         pop = ("{\\an5\\pos(540,%d)\\fscx88\\fscy88\\t(0,90,\\fscx100\\fscy100)}" if k == 0 else "{\\an5\\pos(540,%d)}") % a.y
         ev.append(f"Dialogue: 0,{ts(s)},{ts(e)},Main,,0,0,0,,{pop}{' '.join(parts)}")

@@ -6,104 +6,104 @@ WrapStyle: 2
 
 [V4+ Styles]
 Format: Name,Fontname,Fontsize,PrimaryColour,SecondaryColour,OutlineColour,BackColour,Bold,Italic,Underline,StrikeOut,ScaleX,ScaleY,Spacing,Angle,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV,Encoding
-Style: Main,Inter ExtraBold,96,&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,0,0,0,0,100,100,0,0,1,9,4,5,60,60,60,1
+Style: Main,Inter ExtraBold,96,&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,0,0,0,0,100,100,0,0,1,0,0,5,60,60,60,1
 
 [Events]
 Format: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text
-Dialogue: 0,0:00:01.08,0:00:01.48,Main,,0,0,0,,{\an5\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&H00D6FF&\fscx112\fscy112}ТЕБЕ{\c&HFFFFFF&\fscx100\fscy100} ДВАДЦАТЬ
-Dialogue: 0,0:00:01.48,0:00:02.00,Main,,0,0,0,,{\an5\pos(540,1240)}ТЕБЕ {\c&H00D6FF&\fscx112\fscy112}ДВАДЦАТЬ{\c&HFFFFFF&\fscx100\fscy100}
-Dialogue: 0,0:00:02.00,0:00:02.40,Main,,0,0,0,,{\an5\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&H00D6FF&\fscx112\fscy112}ДВА{\c&HFFFFFF&\fscx100\fscy100} И ТЫ
-Dialogue: 0,0:00:02.40,0:00:02.52,Main,,0,0,0,,{\an5\pos(540,1240)}ДВА {\c&H00D6FF&\fscx112\fscy112}И{\c&HFFFFFF&\fscx100\fscy100} ТЫ
-Dialogue: 0,0:00:02.52,0:00:02.68,Main,,0,0,0,,{\an5\pos(540,1240)}ДВА И {\c&H00D6FF&\fscx112\fscy112}ТЫ{\c&HFFFFFF&\fscx100\fscy100}
-Dialogue: 0,0:00:02.68,0:00:03.28,Main,,0,0,0,,{\an5\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&H00D6FF&\fscx112\fscy112}ДУМАЕШЬ{\c&HFFFFFF&\fscx100\fscy100} ЧТО
-Dialogue: 0,0:00:03.28,0:00:03.60,Main,,0,0,0,,{\an5\pos(540,1240)}ДУМАЕШЬ {\c&H00D6FF&\fscx112\fscy112}ЧТО{\c&HFFFFFF&\fscx100\fscy100}
-Dialogue: 0,0:00:03.60,0:00:03.80,Main,,0,0,0,,{\an5\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&H00D6FF&\fscx112\fscy112}УЖЕ{\c&HFFFFFF&\fscx100\fscy100} ОПОЗДАЛ
-Dialogue: 0,0:00:03.80,0:00:04.50,Main,,0,0,0,,{\an5\pos(540,1240)}УЖЕ {\c&H00D6FF&\fscx112\fscy112}ОПОЗДАЛ{\c&HFFFFFF&\fscx100\fscy100}
-Dialogue: 0,0:00:04.72,0:00:05.04,Main,,0,0,0,,{\an5\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&H00D6FF&\fscx112\fscy112}ЭТО{\c&HFFFFFF&\fscx100\fscy100} НЕ ЛЕНЬ
-Dialogue: 0,0:00:05.04,0:00:05.24,Main,,0,0,0,,{\an5\pos(540,1240)}ЭТО {\c&H00D6FF&\fscx112\fscy112}НЕ{\c&HFFFFFF&\fscx100\fscy100} ЛЕНЬ
-Dialogue: 0,0:00:05.24,0:00:05.94,Main,,0,0,0,,{\an5\pos(540,1240)}ЭТО НЕ {\c&H00D6FF&\fscx112\fscy112}ЛЕНЬ{\c&HFFFFFF&\fscx100\fscy100}
-Dialogue: 0,0:00:06.08,0:00:06.40,Main,,0,0,0,,{\an5\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&H00D6FF&\fscx112\fscy112}ЭТО{\c&HFFFFFF&\fscx100\fscy100} ТО О
-Dialogue: 0,0:00:06.40,0:00:06.76,Main,,0,0,0,,{\an5\pos(540,1240)}ЭТО {\c&H00D6FF&\fscx112\fscy112}ТО{\c&HFFFFFF&\fscx100\fscy100} О
-Dialogue: 0,0:00:06.76,0:00:06.88,Main,,0,0,0,,{\an5\pos(540,1240)}ЭТО ТО {\c&H00D6FF&\fscx112\fscy112}О{\c&HFFFFFF&\fscx100\fscy100}
-Dialogue: 0,0:00:06.88,0:00:07.08,Main,,0,0,0,,{\an5\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&H00D6FF&\fscx112\fscy112}ЧЕМ{\c&HFFFFFF&\fscx100\fscy100} НИКТО НЕ
-Dialogue: 0,0:00:07.08,0:00:07.44,Main,,0,0,0,,{\an5\pos(540,1240)}ЧЕМ {\c&H00D6FF&\fscx112\fscy112}НИКТО{\c&HFFFFFF&\fscx100\fscy100} НЕ
-Dialogue: 0,0:00:07.44,0:00:07.64,Main,,0,0,0,,{\an5\pos(540,1240)}ЧЕМ НИКТО {\c&H00D6FF&\fscx112\fscy112}НЕ{\c&HFFFFFF&\fscx100\fscy100}
-Dialogue: 0,0:00:07.64,0:00:08.34,Main,,0,0,0,,{\an5\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&H00D6FF&\fscx112\fscy112}ГОВОРИТ{\c&HFFFFFF&\fscx100\fscy100}
-Dialogue: 0,0:00:11.12,0:00:11.44,Main,,0,0,0,,{\an5\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&H00D6FF&\fscx112\fscy112}ВСЕ{\c&HFFFFFF&\fscx100\fscy100} ТВОИ
-Dialogue: 0,0:00:11.44,0:00:11.76,Main,,0,0,0,,{\an5\pos(540,1240)}ВСЕ {\c&H00D6FF&\fscx112\fscy112}ТВОИ{\c&HFFFFFF&\fscx100\fscy100}
-Dialogue: 0,0:00:11.76,0:00:12.40,Main,,0,0,0,,{\an5\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&H00D6FF&\fscx112\fscy112}РОВЕСНИКИ{\c&HFFFFFF&\fscx100\fscy100} УЖЕ
-Dialogue: 0,0:00:12.40,0:00:12.64,Main,,0,0,0,,{\an5\pos(540,1240)}РОВЕСНИКИ {\c&H00D6FF&\fscx112\fscy112}УЖЕ{\c&HFFFFFF&\fscx100\fscy100}
-Dialogue: 0,0:00:12.64,0:00:13.16,Main,,0,0,0,,{\an5\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&H00D6FF&\fscx112\fscy112}ДОБИЛИСЬ{\c&HFFFFFF&\fscx100\fscy100}
-Dialogue: 0,0:00:13.16,0:00:13.72,Main,,0,0,0,,{\an5\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&H00D6FF&\fscx112\fscy112}ЧЕГО-ТО{\c&HFFFFFF&\fscx100\fscy100} А ТЫ
-Dialogue: 0,0:00:13.72,0:00:13.84,Main,,0,0,0,,{\an5\pos(540,1240)}ЧЕГО-ТО {\c&H00D6FF&\fscx112\fscy112}А{\c&HFFFFFF&\fscx100\fscy100} ТЫ
-Dialogue: 0,0:00:13.84,0:00:14.08,Main,,0,0,0,,{\an5\pos(540,1240)}ЧЕГО-ТО А {\c&H00D6FF&\fscx112\fscy112}ТЫ{\c&HFFFFFF&\fscx100\fscy100}
-Dialogue: 0,0:00:14.08,0:00:14.80,Main,,0,0,0,,{\an5\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&H00D6FF&\fscx112\fscy112}ЛИСТАЕШЬ{\c&HFFFFFF&\fscx100\fscy100} ЛЕНТУ
-Dialogue: 0,0:00:14.80,0:00:15.16,Main,,0,0,0,,{\an5\pos(540,1240)}ЛИСТАЕШЬ {\c&H00D6FF&\fscx112\fscy112}ЛЕНТУ{\c&HFFFFFF&\fscx100\fscy100}
-Dialogue: 0,0:00:15.16,0:00:15.28,Main,,0,0,0,,{\an5\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&H00D6FF&\fscx112\fscy112}В{\c&HFFFFFF&\fscx100\fscy100} ТРИ ЧАСА
-Dialogue: 0,0:00:15.28,0:00:15.52,Main,,0,0,0,,{\an5\pos(540,1240)}В {\c&H00D6FF&\fscx112\fscy112}ТРИ{\c&HFFFFFF&\fscx100\fscy100} ЧАСА
-Dialogue: 0,0:00:15.52,0:00:15.84,Main,,0,0,0,,{\an5\pos(540,1240)}В ТРИ {\c&H00D6FF&\fscx112\fscy112}ЧАСА{\c&HFFFFFF&\fscx100\fscy100}
-Dialogue: 0,0:00:15.84,0:00:16.54,Main,,0,0,0,,{\an5\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&H00D6FF&\fscx112\fscy112}НОЧИ{\c&HFFFFFF&\fscx100\fscy100}
-Dialogue: 0,0:00:17.25,0:00:17.61,Main,,0,0,0,,{\an5\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&H00D6FF&\fscx112\fscy112}НАС{\c&HFFFFFF&\fscx100\fscy100} УЧИЛИ
-Dialogue: 0,0:00:17.61,0:00:18.05,Main,,0,0,0,,{\an5\pos(540,1240)}НАС {\c&H00D6FF&\fscx112\fscy112}УЧИЛИ{\c&HFFFFFF&\fscx100\fscy100}
-Dialogue: 0,0:00:18.05,0:00:18.73,Main,,0,0,0,,{\an5\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&H00D6FF&\fscx112\fscy112}УЧИТЬСЯ{\c&HFFFFFF&\fscx100\fscy100} А НЕ
-Dialogue: 0,0:00:18.73,0:00:18.89,Main,,0,0,0,,{\an5\pos(540,1240)}УЧИТЬСЯ {\c&H00D6FF&\fscx112\fscy112}А{\c&HFFFFFF&\fscx100\fscy100} НЕ
-Dialogue: 0,0:00:18.89,0:00:19.09,Main,,0,0,0,,{\an5\pos(540,1240)}УЧИТЬСЯ А {\c&H00D6FF&\fscx112\fscy112}НЕ{\c&HFFFFFF&\fscx100\fscy100}
-Dialogue: 0,0:00:19.09,0:00:19.93,Main,,0,0,0,,{\an5\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&H00D6FF&\fscx112\fscy112}ЗАРАБАТЫВАТЬ{\c&HFFFFFF&\fscx100\fscy100} И
-Dialogue: 0,0:00:19.93,0:00:20.05,Main,,0,0,0,,{\an5\pos(540,1240)}ЗАРАБАТЫВАТЬ {\c&H00D6FF&\fscx112\fscy112}И{\c&HFFFFFF&\fscx100\fscy100}
-Dialogue: 0,0:00:20.05,0:00:20.29,Main,,0,0,0,,{\an5\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&H00D6FF&\fscx112\fscy112}ВОТ{\c&HFFFFFF&\fscx100\fscy100} РЕЗУЛЬТАТ
-Dialogue: 0,0:00:20.29,0:00:20.99,Main,,0,0,0,,{\an5\pos(540,1240)}ВОТ {\c&H00D6FF&\fscx112\fscy112}РЕЗУЛЬТАТ{\c&HFFFFFF&\fscx100\fscy100}
-Dialogue: 0,0:00:21.84,0:00:22.36,Main,,0,0,0,,{\an5\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&H00D6FF&\fscx112\fscy112}ДИПЛОМ{\c&HFFFFFF&\fscx100\fscy100} ЕСТЬ
-Dialogue: 0,0:00:22.36,0:00:22.96,Main,,0,0,0,,{\an5\pos(540,1240)}ДИПЛОМ {\c&H00D6FF&\fscx112\fscy112}ЕСТЬ{\c&HFFFFFF&\fscx100\fscy100}
-Dialogue: 0,0:00:22.96,0:00:23.48,Main,,0,0,0,,{\an5\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&H00D6FF&\fscx112\fscy112}РАБОТЫ{\c&HFFFFFF&\fscx100\fscy100} НЕТ
-Dialogue: 0,0:00:23.48,0:00:23.92,Main,,0,0,0,,{\an5\pos(540,1240)}РАБОТЫ {\c&H00D6FF&\fscx112\fscy112}НЕТ{\c&HFFFFFF&\fscx100\fscy100}
-Dialogue: 0,0:00:23.92,0:00:24.28,Main,,0,0,0,,{\an5\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&H00D6FF&\fscx112\fscy112}ПОТОМУ{\c&HFFFFFF&\fscx100\fscy100} ЧТО
-Dialogue: 0,0:00:24.28,0:00:24.56,Main,,0,0,0,,{\an5\pos(540,1240)}ПОТОМУ {\c&H00D6FF&\fscx112\fscy112}ЧТО{\c&HFFFFFF&\fscx100\fscy100}
-Dialogue: 0,0:00:24.56,0:00:24.96,Main,,0,0,0,,{\an5\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&H00D6FF&\fscx112\fscy112}ОПЫТА{\c&HFFFFFF&\fscx100\fscy100} НЕТУ
-Dialogue: 0,0:00:24.96,0:00:25.56,Main,,0,0,0,,{\an5\pos(540,1240)}ОПЫТА {\c&H00D6FF&\fscx112\fscy112}НЕТУ{\c&HFFFFFF&\fscx100\fscy100}
-Dialogue: 0,0:00:25.56,0:00:26.04,Main,,0,0,0,,{\an5\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&H00D6FF&\fscx112\fscy112}ОПЫТА{\c&HFFFFFF&\fscx100\fscy100} НЕТУ
-Dialogue: 0,0:00:26.04,0:00:26.52,Main,,0,0,0,,{\an5\pos(540,1240)}ОПЫТА {\c&H00D6FF&\fscx112\fscy112}НЕТУ{\c&HFFFFFF&\fscx100\fscy100}
-Dialogue: 0,0:00:26.52,0:00:26.92,Main,,0,0,0,,{\an5\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&H00D6FF&\fscx112\fscy112}ПОТОМУ{\c&HFFFFFF&\fscx100\fscy100} ЧТО
-Dialogue: 0,0:00:26.92,0:00:27.24,Main,,0,0,0,,{\an5\pos(540,1240)}ПОТОМУ {\c&H00D6FF&\fscx112\fscy112}ЧТО{\c&HFFFFFF&\fscx100\fscy100}
-Dialogue: 0,0:00:27.24,0:00:27.60,Main,,0,0,0,,{\an5\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&H00D6FF&\fscx112\fscy112}НЕТУ{\c&HFFFFFF&\fscx100\fscy100} РАБОТЫ
-Dialogue: 0,0:00:27.60,0:00:28.24,Main,,0,0,0,,{\an5\pos(540,1240)}НЕТУ {\c&H00D6FF&\fscx112\fscy112}РАБОТЫ{\c&HFFFFFF&\fscx100\fscy100}
-Dialogue: 0,0:00:28.24,0:00:28.94,Main,,0,0,0,,{\an5\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&H00D6FF&\fscx112\fscy112}ЗНАКОМО?{\c&HFFFFFF&\fscx100\fscy100}
-Dialogue: 0,0:00:29.80,0:00:30.16,Main,,0,0,0,,{\an5\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&H00D6FF&\fscx112\fscy112}ТЕБЕ{\c&HFFFFFF&\fscx100\fscy100} ГОВОРЯТ
-Dialogue: 0,0:00:30.16,0:00:30.86,Main,,0,0,0,,{\an5\pos(540,1240)}ТЕБЕ {\c&H00D6FF&\fscx112\fscy112}ГОВОРЯТ{\c&HFFFFFF&\fscx100\fscy100}
-Dialogue: 0,0:00:30.96,0:00:31.44,Main,,0,0,0,,{\an5\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&H00D6FF&\fscx112\fscy112}ПРОСТО{\c&HFFFFFF&\fscx100\fscy100} НАЧНИ А
-Dialogue: 0,0:00:31.44,0:00:32.24,Main,,0,0,0,,{\an5\pos(540,1240)}ПРОСТО {\c&H00D6FF&\fscx112\fscy112}НАЧНИ{\c&HFFFFFF&\fscx100\fscy100} А
-Dialogue: 0,0:00:32.24,0:00:32.36,Main,,0,0,0,,{\an5\pos(540,1240)}ПРОСТО НАЧНИ {\c&H00D6FF&\fscx112\fscy112}А{\c&HFFFFFF&\fscx100\fscy100}
-Dialogue: 0,0:00:32.36,0:00:32.48,Main,,0,0,0,,{\an5\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&H00D6FF&\fscx112\fscy112}С{\c&HFFFFFF&\fscx100\fscy100} ЧЕГО
-Dialogue: 0,0:00:32.48,0:00:32.84,Main,,0,0,0,,{\an5\pos(540,1240)}С {\c&H00D6FF&\fscx112\fscy112}ЧЕГО{\c&HFFFFFF&\fscx100\fscy100}
-Dialogue: 0,0:00:32.84,0:00:33.48,Main,,0,0,0,,{\an5\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&H00D6FF&\fscx112\fscy112}НАЧИНАТЬ{\c&HFFFFFF&\fscx100\fscy100} ЕСЛИ
-Dialogue: 0,0:00:33.48,0:00:33.80,Main,,0,0,0,,{\an5\pos(540,1240)}НАЧИНАТЬ {\c&H00D6FF&\fscx112\fscy112}ЕСЛИ{\c&HFFFFFF&\fscx100\fscy100}
-Dialogue: 0,0:00:33.80,0:00:34.20,Main,,0,0,0,,{\an5\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&H00D6FF&\fscx112\fscy112}ДЕНЕГ{\c&HFFFFFF&\fscx100\fscy100} НЕТУ НИ
-Dialogue: 0,0:00:34.20,0:00:34.72,Main,,0,0,0,,{\an5\pos(540,1240)}ДЕНЕГ {\c&H00D6FF&\fscx112\fscy112}НЕТУ{\c&HFFFFFF&\fscx100\fscy100} НИ
-Dialogue: 0,0:00:34.72,0:00:34.92,Main,,0,0,0,,{\an5\pos(540,1240)}ДЕНЕГ НЕТУ {\c&H00D6FF&\fscx112\fscy112}НИ{\c&HFFFFFF&\fscx100\fscy100}
-Dialogue: 0,0:00:34.92,0:00:35.62,Main,,0,0,0,,{\an5\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&H00D6FF&\fscx112\fscy112}ЗНАКОМЫХ{\c&HFFFFFF&\fscx100\fscy100}
-Dialogue: 0,0:00:35.92,0:00:36.04,Main,,0,0,0,,{\an5\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&H00D6FF&\fscx112\fscy112}И{\c&HFFFFFF&\fscx100\fscy100} ТЫ НИКОМУ
-Dialogue: 0,0:00:36.04,0:00:36.20,Main,,0,0,0,,{\an5\pos(540,1240)}И {\c&H00D6FF&\fscx112\fscy112}ТЫ{\c&HFFFFFF&\fscx100\fscy100} НИКОМУ
-Dialogue: 0,0:00:36.20,0:00:36.68,Main,,0,0,0,,{\an5\pos(540,1240)}И ТЫ {\c&H00D6FF&\fscx112\fscy112}НИКОМУ{\c&HFFFFFF&\fscx100\fscy100}
-Dialogue: 0,0:00:36.68,0:00:36.84,Main,,0,0,0,,{\an5\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&H00D6FF&\fscx112\fscy112}НЕ{\c&HFFFFFF&\fscx100\fscy100} НУЖЕН
-Dialogue: 0,0:00:36.84,0:00:37.54,Main,,0,0,0,,{\an5\pos(540,1240)}НЕ {\c&H00D6FF&\fscx112\fscy112}НУЖЕН{\c&HFFFFFF&\fscx100\fscy100}
-Dialogue: 0,0:00:38.16,0:00:38.80,Main,,0,0,0,,{\an5\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&H00D6FF&\fscx112\fscy112}ГЛАВНАЯ{\c&HFFFFFF&\fscx100\fscy100} БОЛЬ
-Dialogue: 0,0:00:38.80,0:00:39.20,Main,,0,0,0,,{\an5\pos(540,1240)}ГЛАВНАЯ {\c&H00D6FF&\fscx112\fscy112}БОЛЬ{\c&HFFFFFF&\fscx100\fscy100}
-Dialogue: 0,0:00:39.20,0:00:40.04,Main,,0,0,0,,{\an5\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&H00D6FF&\fscx112\fscy112}МОЛОДЕЖИ{\c&HFFFFFF&\fscx100\fscy100} ЭТО
-Dialogue: 0,0:00:40.04,0:00:40.36,Main,,0,0,0,,{\an5\pos(540,1240)}МОЛОДЕЖИ {\c&H00D6FF&\fscx112\fscy112}ЭТО{\c&HFFFFFF&\fscx100\fscy100}
-Dialogue: 0,0:00:40.36,0:00:40.52,Main,,0,0,0,,{\an5\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&H00D6FF&\fscx112\fscy112}НЕ{\c&HFFFFFF&\fscx100\fscy100} ДЕНЬГИ ЭТО
-Dialogue: 0,0:00:40.52,0:00:41.29,Main,,0,0,0,,{\an5\pos(540,1240)}НЕ {\c&H00D6FF&\fscx112\fscy112}ДЕНЬГИ{\c&HFFFFFF&\fscx100\fscy100} ЭТО
-Dialogue: 0,0:00:41.29,0:00:41.57,Main,,0,0,0,,{\an5\pos(540,1240)}НЕ ДЕНЬГИ {\c&H00D6FF&\fscx112\fscy112}ЭТО{\c&HFFFFFF&\fscx100\fscy100}
-Dialogue: 0,0:00:41.57,0:00:42.29,Main,,0,0,0,,{\an5\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&H00D6FF&\fscx112\fscy112}ЧУВСТВО{\c&HFFFFFF&\fscx100\fscy100} ЧТО ТЫ
-Dialogue: 0,0:00:42.29,0:00:42.57,Main,,0,0,0,,{\an5\pos(540,1240)}ЧУВСТВО {\c&H00D6FF&\fscx112\fscy112}ЧТО{\c&HFFFFFF&\fscx100\fscy100} ТЫ
-Dialogue: 0,0:00:42.57,0:00:42.77,Main,,0,0,0,,{\an5\pos(540,1240)}ЧУВСТВО ЧТО {\c&H00D6FF&\fscx112\fscy112}ТЫ{\c&HFFFFFF&\fscx100\fscy100}
-Dialogue: 0,0:00:42.77,0:00:43.37,Main,,0,0,0,,{\an5\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&H00D6FF&\fscx112\fscy112}ВПУСТУЮ{\c&HFFFFFF&\fscx100\fscy100}
-Dialogue: 0,0:00:43.37,0:00:43.77,Main,,0,0,0,,{\an5\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&H00D6FF&\fscx112\fscy112}ТРАТИШЬ{\c&HFFFFFF&\fscx100\fscy100} ВРЕМЯ
-Dialogue: 0,0:00:43.77,0:00:44.47,Main,,0,0,0,,{\an5\pos(540,1240)}ТРАТИШЬ {\c&H00D6FF&\fscx112\fscy112}ВРЕМЯ{\c&HFFFFFF&\fscx100\fscy100}
-Dialogue: 0,0:00:45.17,0:00:45.33,Main,,0,0,0,,{\an5\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&H00D6FF&\fscx112\fscy112}А{\c&HFFFFFF&\fscx100\fscy100} ЕСЛИ ЭТО
-Dialogue: 0,0:00:45.33,0:00:45.69,Main,,0,0,0,,{\an5\pos(540,1240)}А {\c&H00D6FF&\fscx112\fscy112}ЕСЛИ{\c&HFFFFFF&\fscx100\fscy100} ЭТО
-Dialogue: 0,0:00:45.69,0:00:45.97,Main,,0,0,0,,{\an5\pos(540,1240)}А ЕСЛИ {\c&H00D6FF&\fscx112\fscy112}ЭТО{\c&HFFFFFF&\fscx100\fscy100}
-Dialogue: 0,0:00:45.97,0:00:46.21,Main,,0,0,0,,{\an5\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&H00D6FF&\fscx112\fscy112}ПРО{\c&HFFFFFF&\fscx100\fscy100} ТЕБЯ
-Dialogue: 0,0:00:46.21,0:00:46.85,Main,,0,0,0,,{\an5\pos(540,1240)}ПРО {\c&H00D6FF&\fscx112\fscy112}ТЕБЯ{\c&HFFFFFF&\fscx100\fscy100}
-Dialogue: 0,0:00:46.85,0:00:47.55,Main,,0,0,0,,{\an5\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&H00D6FF&\fscx112\fscy112}ПОДПИШИСЬ{\c&HFFFFFF&\fscx100\fscy100}
-Dialogue: 0,0:00:47.69,0:00:48.09,Main,,0,0,0,,{\an5\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&H00D6FF&\fscx112\fscy112}ДАЛЬШЕ{\c&HFFFFFF&\fscx100\fscy100} БУДЕТ
-Dialogue: 0,0:00:48.09,0:00:48.45,Main,,0,0,0,,{\an5\pos(540,1240)}ДАЛЬШЕ {\c&H00D6FF&\fscx112\fscy112}БУДЕТ{\c&HFFFFFF&\fscx100\fscy100}
-Dialogue: 0,0:00:48.45,0:00:49.15,Main,,0,0,0,,{\an5\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&H00D6FF&\fscx112\fscy112}ЖЕСТЧЕ{\c&HFFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:01.08,0:00:01.48,Main,,0,0,0,,{\an5\pos(540,1390)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&HFFFFFF&\fscx112\fscy112}ТЕБЕ{\c&HFFFFFF&\fscx100\fscy100} ДВАДЦАТЬ
+Dialogue: 0,0:00:01.48,0:00:02.00,Main,,0,0,0,,{\an5\pos(540,1390)}ТЕБЕ {\c&HFFFFFF&\fscx112\fscy112}ДВАДЦАТЬ{\c&HFFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:02.00,0:00:02.40,Main,,0,0,0,,{\an5\pos(540,1390)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&HFFFFFF&\fscx112\fscy112}ДВА{\c&HFFFFFF&\fscx100\fscy100} И ТЫ
+Dialogue: 0,0:00:02.40,0:00:02.52,Main,,0,0,0,,{\an5\pos(540,1390)}ДВА {\c&HFFFFFF&\fscx112\fscy112}И{\c&HFFFFFF&\fscx100\fscy100} ТЫ
+Dialogue: 0,0:00:02.52,0:00:02.68,Main,,0,0,0,,{\an5\pos(540,1390)}ДВА И {\c&HFFFFFF&\fscx112\fscy112}ТЫ{\c&HFFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:02.68,0:00:03.28,Main,,0,0,0,,{\an5\pos(540,1390)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&HFFFFFF&\fscx112\fscy112}ДУМАЕШЬ{\c&HFFFFFF&\fscx100\fscy100} ЧТО
+Dialogue: 0,0:00:03.28,0:00:03.60,Main,,0,0,0,,{\an5\pos(540,1390)}ДУМАЕШЬ {\c&HFFFFFF&\fscx112\fscy112}ЧТО{\c&HFFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:03.60,0:00:03.80,Main,,0,0,0,,{\an5\pos(540,1390)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&HFFFFFF&\fscx112\fscy112}УЖЕ{\c&HFFFFFF&\fscx100\fscy100} ОПОЗДАЛ
+Dialogue: 0,0:00:03.80,0:00:04.50,Main,,0,0,0,,{\an5\pos(540,1390)}УЖЕ {\c&HFFFFFF&\fscx112\fscy112}ОПОЗДАЛ{\c&HFFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:04.72,0:00:05.04,Main,,0,0,0,,{\an5\pos(540,1390)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&HFFFFFF&\fscx112\fscy112}ЭТО{\c&HFFFFFF&\fscx100\fscy100} НЕ ЛЕНЬ
+Dialogue: 0,0:00:05.04,0:00:05.24,Main,,0,0,0,,{\an5\pos(540,1390)}ЭТО {\c&HFFFFFF&\fscx112\fscy112}НЕ{\c&HFFFFFF&\fscx100\fscy100} ЛЕНЬ
+Dialogue: 0,0:00:05.24,0:00:05.94,Main,,0,0,0,,{\an5\pos(540,1390)}ЭТО НЕ {\c&HFFFFFF&\fscx112\fscy112}ЛЕНЬ{\c&HFFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:06.08,0:00:06.40,Main,,0,0,0,,{\an5\pos(540,1390)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&HFFFFFF&\fscx112\fscy112}ЭТО{\c&HFFFFFF&\fscx100\fscy100} ТО О
+Dialogue: 0,0:00:06.40,0:00:06.76,Main,,0,0,0,,{\an5\pos(540,1390)}ЭТО {\c&HFFFFFF&\fscx112\fscy112}ТО{\c&HFFFFFF&\fscx100\fscy100} О
+Dialogue: 0,0:00:06.76,0:00:06.88,Main,,0,0,0,,{\an5\pos(540,1390)}ЭТО ТО {\c&HFFFFFF&\fscx112\fscy112}О{\c&HFFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:06.88,0:00:07.08,Main,,0,0,0,,{\an5\pos(540,1390)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&HFFFFFF&\fscx112\fscy112}ЧЕМ{\c&HFFFFFF&\fscx100\fscy100} НИКТО НЕ
+Dialogue: 0,0:00:07.08,0:00:07.44,Main,,0,0,0,,{\an5\pos(540,1390)}ЧЕМ {\c&HFFFFFF&\fscx112\fscy112}НИКТО{\c&HFFFFFF&\fscx100\fscy100} НЕ
+Dialogue: 0,0:00:07.44,0:00:07.64,Main,,0,0,0,,{\an5\pos(540,1390)}ЧЕМ НИКТО {\c&HFFFFFF&\fscx112\fscy112}НЕ{\c&HFFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:07.64,0:00:08.34,Main,,0,0,0,,{\an5\pos(540,1390)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&HFFFFFF&\fscx112\fscy112}ГОВОРИТ{\c&HFFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:11.12,0:00:11.44,Main,,0,0,0,,{\an5\pos(540,1390)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&HFFFFFF&\fscx112\fscy112}ВСЕ{\c&HFFFFFF&\fscx100\fscy100} ТВОИ
+Dialogue: 0,0:00:11.44,0:00:11.76,Main,,0,0,0,,{\an5\pos(540,1390)}ВСЕ {\c&HFFFFFF&\fscx112\fscy112}ТВОИ{\c&HFFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:11.76,0:00:12.40,Main,,0,0,0,,{\an5\pos(540,1390)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&HFFFFFF&\fscx112\fscy112}РОВЕСНИКИ{\c&HFFFFFF&\fscx100\fscy100} УЖЕ
+Dialogue: 0,0:00:12.40,0:00:12.64,Main,,0,0,0,,{\an5\pos(540,1390)}РОВЕСНИКИ {\c&HFFFFFF&\fscx112\fscy112}УЖЕ{\c&HFFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:12.64,0:00:13.16,Main,,0,0,0,,{\an5\pos(540,1390)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&HFFFFFF&\fscx112\fscy112}ДОБИЛИСЬ{\c&HFFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:13.16,0:00:13.72,Main,,0,0,0,,{\an5\pos(540,1390)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&HFFFFFF&\fscx112\fscy112}ЧЕГО-ТО{\c&HFFFFFF&\fscx100\fscy100} А ТЫ
+Dialogue: 0,0:00:13.72,0:00:13.84,Main,,0,0,0,,{\an5\pos(540,1390)}ЧЕГО-ТО {\c&HFFFFFF&\fscx112\fscy112}А{\c&HFFFFFF&\fscx100\fscy100} ТЫ
+Dialogue: 0,0:00:13.84,0:00:14.08,Main,,0,0,0,,{\an5\pos(540,1390)}ЧЕГО-ТО А {\c&HFFFFFF&\fscx112\fscy112}ТЫ{\c&HFFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:14.08,0:00:14.80,Main,,0,0,0,,{\an5\pos(540,1390)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&HFFFFFF&\fscx112\fscy112}ЛИСТАЕШЬ{\c&HFFFFFF&\fscx100\fscy100} ЛЕНТУ
+Dialogue: 0,0:00:14.80,0:00:15.16,Main,,0,0,0,,{\an5\pos(540,1390)}ЛИСТАЕШЬ {\c&HFFFFFF&\fscx112\fscy112}ЛЕНТУ{\c&HFFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:15.16,0:00:15.28,Main,,0,0,0,,{\an5\pos(540,1390)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&HFFFFFF&\fscx112\fscy112}В{\c&HFFFFFF&\fscx100\fscy100} ТРИ ЧАСА
+Dialogue: 0,0:00:15.28,0:00:15.52,Main,,0,0,0,,{\an5\pos(540,1390)}В {\c&HFFFFFF&\fscx112\fscy112}ТРИ{\c&HFFFFFF&\fscx100\fscy100} ЧАСА
+Dialogue: 0,0:00:15.52,0:00:15.84,Main,,0,0,0,,{\an5\pos(540,1390)}В ТРИ {\c&HFFFFFF&\fscx112\fscy112}ЧАСА{\c&HFFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:15.84,0:00:16.54,Main,,0,0,0,,{\an5\pos(540,1390)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&HFFFFFF&\fscx112\fscy112}НОЧИ{\c&HFFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:17.25,0:00:17.61,Main,,0,0,0,,{\an5\pos(540,1390)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&HFFFFFF&\fscx112\fscy112}НАС{\c&HFFFFFF&\fscx100\fscy100} УЧИЛИ
+Dialogue: 0,0:00:17.61,0:00:18.05,Main,,0,0,0,,{\an5\pos(540,1390)}НАС {\c&HFFFFFF&\fscx112\fscy112}УЧИЛИ{\c&HFFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:18.05,0:00:18.73,Main,,0,0,0,,{\an5\pos(540,1390)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&HFFFFFF&\fscx112\fscy112}УЧИТЬСЯ{\c&HFFFFFF&\fscx100\fscy100} А НЕ
+Dialogue: 0,0:00:18.73,0:00:18.89,Main,,0,0,0,,{\an5\pos(540,1390)}УЧИТЬСЯ {\c&HFFFFFF&\fscx112\fscy112}А{\c&HFFFFFF&\fscx100\fscy100} НЕ
+Dialogue: 0,0:00:18.89,0:00:19.09,Main,,0,0,0,,{\an5\pos(540,1390)}УЧИТЬСЯ А {\c&HFFFFFF&\fscx112\fscy112}НЕ{\c&HFFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:19.09,0:00:19.93,Main,,0,0,0,,{\an5\pos(540,1390)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&HFFFFFF&\fscx112\fscy112}ЗАРАБАТЫВАТЬ{\c&HFFFFFF&\fscx100\fscy100} И
+Dialogue: 0,0:00:19.93,0:00:20.05,Main,,0,0,0,,{\an5\pos(540,1390)}ЗАРАБАТЫВАТЬ {\c&HFFFFFF&\fscx112\fscy112}И{\c&HFFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:20.05,0:00:20.29,Main,,0,0,0,,{\an5\pos(540,1390)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&HFFFFFF&\fscx112\fscy112}ВОТ{\c&HFFFFFF&\fscx100\fscy100} РЕЗУЛЬТАТ
+Dialogue: 0,0:00:20.29,0:00:20.99,Main,,0,0,0,,{\an5\pos(540,1390)}ВОТ {\c&HFFFFFF&\fscx112\fscy112}РЕЗУЛЬТАТ{\c&HFFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:21.84,0:00:22.36,Main,,0,0,0,,{\an5\pos(540,1390)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&HFFFFFF&\fscx112\fscy112}ДИПЛОМ{\c&HFFFFFF&\fscx100\fscy100} ЕСТЬ
+Dialogue: 0,0:00:22.36,0:00:22.96,Main,,0,0,0,,{\an5\pos(540,1390)}ДИПЛОМ {\c&HFFFFFF&\fscx112\fscy112}ЕСТЬ{\c&HFFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:22.96,0:00:23.48,Main,,0,0,0,,{\an5\pos(540,1390)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&HFFFFFF&\fscx112\fscy112}РАБОТЫ{\c&HFFFFFF&\fscx100\fscy100} НЕТ
+Dialogue: 0,0:00:23.48,0:00:23.92,Main,,0,0,0,,{\an5\pos(540,1390)}РАБОТЫ {\c&HFFFFFF&\fscx112\fscy112}НЕТ{\c&HFFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:23.92,0:00:24.28,Main,,0,0,0,,{\an5\pos(540,1390)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&HFFFFFF&\fscx112\fscy112}ПОТОМУ{\c&HFFFFFF&\fscx100\fscy100} ЧТО
+Dialogue: 0,0:00:24.28,0:00:24.56,Main,,0,0,0,,{\an5\pos(540,1390)}ПОТОМУ {\c&HFFFFFF&\fscx112\fscy112}ЧТО{\c&HFFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:24.56,0:00:24.96,Main,,0,0,0,,{\an5\pos(540,1390)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&HFFFFFF&\fscx112\fscy112}ОПЫТА{\c&HFFFFFF&\fscx100\fscy100} НЕТУ
+Dialogue: 0,0:00:24.96,0:00:25.56,Main,,0,0,0,,{\an5\pos(540,1390)}ОПЫТА {\c&HFFFFFF&\fscx112\fscy112}НЕТУ{\c&HFFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:25.56,0:00:26.04,Main,,0,0,0,,{\an5\pos(540,1390)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&HFFFFFF&\fscx112\fscy112}ОПЫТА{\c&HFFFFFF&\fscx100\fscy100} НЕТУ
+Dialogue: 0,0:00:26.04,0:00:26.52,Main,,0,0,0,,{\an5\pos(540,1390)}ОПЫТА {\c&HFFFFFF&\fscx112\fscy112}НЕТУ{\c&HFFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:26.52,0:00:26.92,Main,,0,0,0,,{\an5\pos(540,1390)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&HFFFFFF&\fscx112\fscy112}ПОТОМУ{\c&HFFFFFF&\fscx100\fscy100} ЧТО
+Dialogue: 0,0:00:26.92,0:00:27.24,Main,,0,0,0,,{\an5\pos(540,1390)}ПОТОМУ {\c&HFFFFFF&\fscx112\fscy112}ЧТО{\c&HFFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:27.24,0:00:27.60,Main,,0,0,0,,{\an5\pos(540,1390)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&HFFFFFF&\fscx112\fscy112}НЕТУ{\c&HFFFFFF&\fscx100\fscy100} РАБОТЫ
+Dialogue: 0,0:00:27.60,0:00:28.24,Main,,0,0,0,,{\an5\pos(540,1390)}НЕТУ {\c&HFFFFFF&\fscx112\fscy112}РАБОТЫ{\c&HFFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:28.24,0:00:28.94,Main,,0,0,0,,{\an5\pos(540,1390)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&HFFFFFF&\fscx112\fscy112}ЗНАКОМО?{\c&HFFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:29.80,0:00:30.16,Main,,0,0,0,,{\an5\pos(540,1390)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&HFFFFFF&\fscx112\fscy112}ТЕБЕ{\c&HFFFFFF&\fscx100\fscy100} ГОВОРЯТ
+Dialogue: 0,0:00:30.16,0:00:30.86,Main,,0,0,0,,{\an5\pos(540,1390)}ТЕБЕ {\c&HFFFFFF&\fscx112\fscy112}ГОВОРЯТ{\c&HFFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:30.96,0:00:31.44,Main,,0,0,0,,{\an5\pos(540,1390)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&HFFFFFF&\fscx112\fscy112}ПРОСТО{\c&HFFFFFF&\fscx100\fscy100} НАЧНИ А
+Dialogue: 0,0:00:31.44,0:00:32.24,Main,,0,0,0,,{\an5\pos(540,1390)}ПРОСТО {\c&HFFFFFF&\fscx112\fscy112}НАЧНИ{\c&HFFFFFF&\fscx100\fscy100} А
+Dialogue: 0,0:00:32.24,0:00:32.36,Main,,0,0,0,,{\an5\pos(540,1390)}ПРОСТО НАЧНИ {\c&HFFFFFF&\fscx112\fscy112}А{\c&HFFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:32.36,0:00:32.48,Main,,0,0,0,,{\an5\pos(540,1390)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&HFFFFFF&\fscx112\fscy112}С{\c&HFFFFFF&\fscx100\fscy100} ЧЕГО
+Dialogue: 0,0:00:32.48,0:00:32.84,Main,,0,0,0,,{\an5\pos(540,1390)}С {\c&HFFFFFF&\fscx112\fscy112}ЧЕГО{\c&HFFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:32.84,0:00:33.48,Main,,0,0,0,,{\an5\pos(540,1390)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&HFFFFFF&\fscx112\fscy112}НАЧИНАТЬ{\c&HFFFFFF&\fscx100\fscy100} ЕСЛИ
+Dialogue: 0,0:00:33.48,0:00:33.80,Main,,0,0,0,,{\an5\pos(540,1390)}НАЧИНАТЬ {\c&HFFFFFF&\fscx112\fscy112}ЕСЛИ{\c&HFFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:33.80,0:00:34.20,Main,,0,0,0,,{\an5\pos(540,1390)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&HFFFFFF&\fscx112\fscy112}ДЕНЕГ{\c&HFFFFFF&\fscx100\fscy100} НЕТУ НИ
+Dialogue: 0,0:00:34.20,0:00:34.72,Main,,0,0,0,,{\an5\pos(540,1390)}ДЕНЕГ {\c&HFFFFFF&\fscx112\fscy112}НЕТУ{\c&HFFFFFF&\fscx100\fscy100} НИ
+Dialogue: 0,0:00:34.72,0:00:34.92,Main,,0,0,0,,{\an5\pos(540,1390)}ДЕНЕГ НЕТУ {\c&HFFFFFF&\fscx112\fscy112}НИ{\c&HFFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:34.92,0:00:35.62,Main,,0,0,0,,{\an5\pos(540,1390)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&HFFFFFF&\fscx112\fscy112}ЗНАКОМЫХ{\c&HFFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:35.92,0:00:36.04,Main,,0,0,0,,{\an5\pos(540,1390)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&HFFFFFF&\fscx112\fscy112}И{\c&HFFFFFF&\fscx100\fscy100} ТЫ НИКОМУ
+Dialogue: 0,0:00:36.04,0:00:36.20,Main,,0,0,0,,{\an5\pos(540,1390)}И {\c&HFFFFFF&\fscx112\fscy112}ТЫ{\c&HFFFFFF&\fscx100\fscy100} НИКОМУ
+Dialogue: 0,0:00:36.20,0:00:36.68,Main,,0,0,0,,{\an5\pos(540,1390)}И ТЫ {\c&HFFFFFF&\fscx112\fscy112}НИКОМУ{\c&HFFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:36.68,0:00:36.84,Main,,0,0,0,,{\an5\pos(540,1390)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&HFFFFFF&\fscx112\fscy112}НЕ{\c&HFFFFFF&\fscx100\fscy100} НУЖЕН
+Dialogue: 0,0:00:36.84,0:00:37.54,Main,,0,0,0,,{\an5\pos(540,1390)}НЕ {\c&HFFFFFF&\fscx112\fscy112}НУЖЕН{\c&HFFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:38.16,0:00:38.80,Main,,0,0,0,,{\an5\pos(540,1390)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&HFFFFFF&\fscx112\fscy112}ГЛАВНАЯ{\c&HFFFFFF&\fscx100\fscy100} БОЛЬ
+Dialogue: 0,0:00:38.80,0:00:39.20,Main,,0,0,0,,{\an5\pos(540,1390)}ГЛАВНАЯ {\c&HFFFFFF&\fscx112\fscy112}БОЛЬ{\c&HFFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:39.20,0:00:40.04,Main,,0,0,0,,{\an5\pos(540,1390)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&HFFFFFF&\fscx112\fscy112}МОЛОДЕЖИ{\c&HFFFFFF&\fscx100\fscy100} ЭТО
+Dialogue: 0,0:00:40.04,0:00:40.36,Main,,0,0,0,,{\an5\pos(540,1390)}МОЛОДЕЖИ {\c&HFFFFFF&\fscx112\fscy112}ЭТО{\c&HFFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:40.36,0:00:40.52,Main,,0,0,0,,{\an5\pos(540,1390)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&HFFFFFF&\fscx112\fscy112}НЕ{\c&HFFFFFF&\fscx100\fscy100} ДЕНЬГИ ЭТО
+Dialogue: 0,0:00:40.52,0:00:41.29,Main,,0,0,0,,{\an5\pos(540,1390)}НЕ {\c&HFFFFFF&\fscx112\fscy112}ДЕНЬГИ{\c&HFFFFFF&\fscx100\fscy100} ЭТО
+Dialogue: 0,0:00:41.29,0:00:41.57,Main,,0,0,0,,{\an5\pos(540,1390)}НЕ ДЕНЬГИ {\c&HFFFFFF&\fscx112\fscy112}ЭТО{\c&HFFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:41.57,0:00:42.29,Main,,0,0,0,,{\an5\pos(540,1390)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&HFFFFFF&\fscx112\fscy112}ЧУВСТВО{\c&HFFFFFF&\fscx100\fscy100} ЧТО ТЫ
+Dialogue: 0,0:00:42.29,0:00:42.57,Main,,0,0,0,,{\an5\pos(540,1390)}ЧУВСТВО {\c&HFFFFFF&\fscx112\fscy112}ЧТО{\c&HFFFFFF&\fscx100\fscy100} ТЫ
+Dialogue: 0,0:00:42.57,0:00:42.77,Main,,0,0,0,,{\an5\pos(540,1390)}ЧУВСТВО ЧТО {\c&HFFFFFF&\fscx112\fscy112}ТЫ{\c&HFFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:42.77,0:00:43.37,Main,,0,0,0,,{\an5\pos(540,1390)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&HFFFFFF&\fscx112\fscy112}ВПУСТУЮ{\c&HFFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:43.37,0:00:43.77,Main,,0,0,0,,{\an5\pos(540,1390)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&HFFFFFF&\fscx112\fscy112}ТРАТИШЬ{\c&HFFFFFF&\fscx100\fscy100} ВРЕМЯ
+Dialogue: 0,0:00:43.77,0:00:44.47,Main,,0,0,0,,{\an5\pos(540,1390)}ТРАТИШЬ {\c&HFFFFFF&\fscx112\fscy112}ВРЕМЯ{\c&HFFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:45.17,0:00:45.33,Main,,0,0,0,,{\an5\pos(540,1390)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&HFFFFFF&\fscx112\fscy112}А{\c&HFFFFFF&\fscx100\fscy100} ЕСЛИ ЭТО
+Dialogue: 0,0:00:45.33,0:00:45.69,Main,,0,0,0,,{\an5\pos(540,1390)}А {\c&HFFFFFF&\fscx112\fscy112}ЕСЛИ{\c&HFFFFFF&\fscx100\fscy100} ЭТО
+Dialogue: 0,0:00:45.69,0:00:45.97,Main,,0,0,0,,{\an5\pos(540,1390)}А ЕСЛИ {\c&HFFFFFF&\fscx112\fscy112}ЭТО{\c&HFFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:45.97,0:00:46.21,Main,,0,0,0,,{\an5\pos(540,1390)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&HFFFFFF&\fscx112\fscy112}ПРО{\c&HFFFFFF&\fscx100\fscy100} ТЕБЯ
+Dialogue: 0,0:00:46.21,0:00:46.85,Main,,0,0,0,,{\an5\pos(540,1390)}ПРО {\c&HFFFFFF&\fscx112\fscy112}ТЕБЯ{\c&HFFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:46.85,0:00:47.55,Main,,0,0,0,,{\an5\pos(540,1390)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&HFFFFFF&\fscx112\fscy112}ПОДПИШИСЬ{\c&HFFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:47.69,0:00:48.09,Main,,0,0,0,,{\an5\pos(540,1390)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&HFFFFFF&\fscx112\fscy112}ДАЛЬШЕ{\c&HFFFFFF&\fscx100\fscy100} БУДЕТ
+Dialogue: 0,0:00:48.09,0:00:48.45,Main,,0,0,0,,{\an5\pos(540,1390)}ДАЛЬШЕ {\c&HFFFFFF&\fscx112\fscy112}БУДЕТ{\c&HFFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:48.45,0:00:49.15,Main,,0,0,0,,{\an5\pos(540,1390)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}{\c&HFFFFFF&\fscx112\fscy112}ЖЕСТЧЕ{\c&HFFFFFF&\fscx100\fscy100}
